@@ -5,6 +5,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import { conflito, descrever, ordenar, validarHorario } from '../agenda/horarios';
 import { supabase } from '../supabase';
 import { normalizarCodigo, normalizarEmail, SENHA_MIN } from './local';
+import type { Pagamento } from '../pagamentos/mensalidade';
 import { ErroConta, type Aula, type Conta, type Convite, type FichaAluno, type NovaConta, type Servidor, type Turma } from './tipos';
 
 /** A conta foi criada, mas precisa confirmar o e-mail antes de entrar. */
@@ -44,6 +45,14 @@ interface LinhaFicha {
   aluno_email: string;
   telefone: string;
   observacoes: string;
+  dia_pagamento: number | null;
+}
+interface LinhaPagamento {
+  id: string;
+  professor_id: string;
+  aluno_email: string;
+  mes: string; // "2026-12-01"
+  pago_em: string;
 }
 
 const conta = (l: LinhaConta): Conta => ({
@@ -69,7 +78,27 @@ const aula = (l: LinhaAula): Aula => ({
   local: l.local,
   criadoEm: Date.parse(l.criado_em),
 });
-const ficha = (l: LinhaFicha): FichaAluno => ({ professorId: l.professor_id, alunoEmail: l.aluno_email, telefone: l.telefone, observacoes: l.observacoes });
+const ficha = (l: LinhaFicha): FichaAluno => ({
+  professorId: l.professor_id,
+  alunoEmail: l.aluno_email,
+  telefone: l.telefone,
+  observacoes: l.observacoes,
+  diaPagamento: l.dia_pagamento ?? null,
+});
+const pagamento = (l: LinhaPagamento): Pagamento => ({
+  id: l.id,
+  professorId: l.professor_id,
+  alunoEmail: l.aluno_email,
+  mes: l.mes.slice(0, 7),
+  pagoEm: Date.parse(l.pago_em),
+});
+/** Dia do pagamento: inteiro de 1 a 31, ou null. */
+export function validarDiaPagamento(dia: number | null): number | null {
+  if (dia === null) return null;
+  if (!Number.isInteger(dia) || dia < 1 || dia > 31) throw new ErroConta('O dia do pagamento vai de 1 a 31.');
+  return dia;
+}
+const MES_VALIDO = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** Traduz os erros do Supabase para mensagens que dá para mostrar na tela. */
 function falha(erro: { message: string; code?: string } | PostgrestError | null | undefined, padrao = 'Algo deu errado. Tente de novo.'): never {
@@ -184,18 +213,20 @@ export function criarServidorSupabase(): Servidor {
     },
 
     async turma(professorId): Promise<Turma> {
-      const [alunos, convites, fichas, aulas] = await Promise.all([
+      const [alunos, convites, fichas, aulas, pagamentos] = await Promise.all([
         supabase.from('contas').select('*').eq('professor_id', professorId).order('nome'),
         supabase.from('convites').select('*').eq('professor_id', professorId).order('criado_em'),
         supabase.from('fichas').select('*').eq('professor_id', professorId),
         supabase.from('aulas').select('*').eq('professor_id', professorId),
+        supabase.from('pagamentos').select('*').eq('professor_id', professorId).order('mes', { ascending: false }),
       ]);
-      for (const r of [alunos, convites, fichas, aulas]) if (r.error) falha(r.error, 'Não consegui carregar a turma.');
+      for (const r of [alunos, convites, fichas, aulas, pagamentos]) if (r.error) falha(r.error, 'Não consegui carregar a turma.');
       return {
         alunos: (alunos.data as LinhaConta[]).map(conta),
         convites: (convites.data as LinhaConvite[]).map(convite),
         fichas: (fichas.data as LinhaFicha[]).map(ficha),
         aulas: ordenar((aulas.data as LinhaAula[]).map(aula)),
+        pagamentos: (pagamentos.data as LinhaPagamento[]).map(pagamento),
       };
     },
 
@@ -205,11 +236,34 @@ export function criarServidorSupabase(): Servidor {
       return { id: data as string, professorId, nome: nome.trim(), email: normalizarEmail(email), criadoEm: Date.now() };
     },
 
-    async salvarFicha(professorId, alunoEmail, { telefone, observacoes }) {
-      const linha = { professor_id: professorId, aluno_email: normalizarEmail(alunoEmail), telefone: telefone.trim(), observacoes: observacoes.trim() };
+    async salvarFicha(professorId, alunoEmail, { telefone, observacoes, diaPagamento }) {
+      const linha = {
+        professor_id: professorId,
+        aluno_email: normalizarEmail(alunoEmail),
+        telefone: telefone.trim(),
+        observacoes: observacoes.trim(),
+        dia_pagamento: validarDiaPagamento(diaPagamento),
+      };
       const { data, error } = await supabase.from('fichas').upsert(linha).select('*').single<LinhaFicha>();
       if (error) falha(error, 'Não consegui salvar a ficha.');
       return ficha(data);
+    },
+
+    async marcarPagamento(professorId, alunoEmail, mes) {
+      if (!MES_VALIDO.test(mes)) throw new ErroConta('Mês inválido.');
+      const linha = { professor_id: professorId, aluno_email: normalizarEmail(alunoEmail), mes: `${mes}-01` };
+      const { data, error } = await supabase
+        .from('pagamentos')
+        .upsert(linha, { onConflict: 'professor_id,aluno_email,mes' })
+        .select('*')
+        .single<LinhaPagamento>();
+      if (error) falha(error, 'Não consegui marcar o pagamento.');
+      return pagamento(data);
+    },
+
+    async desmarcarPagamento(_professorId, pagamentoId) {
+      const { error } = await supabase.from('pagamentos').delete().eq('id', pagamentoId);
+      if (error) falha(error, 'Não consegui desfazer o pagamento.');
     },
 
     async salvarAula(professorId, dados) {

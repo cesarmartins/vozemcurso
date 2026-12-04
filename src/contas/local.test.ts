@@ -106,12 +106,33 @@ describe('ficha e aulas', () => {
     await expect(s.salvarAula(beto.id, { ...aula })).rejects.toThrow();
     await s.excluirAula(beto.id, aula.id);
     expect((await s.turma(ana.id)).aulas).toHaveLength(1);
-    await s.salvarFicha(ana.id, 'bia@x.com', { telefone: '', observacoes: 'Trabalhar agudos' });
+    await s.salvarFicha(ana.id, 'bia@x.com', { telefone: '', observacoes: 'Trabalhar agudos', diaPagamento: null });
 
     await s.sairDaTurma(bia.id);
     const turma = await s.turma(ana.id);
     expect(turma.aulas).toHaveLength(0);
     expect(turma.fichas).toHaveLength(0);
     expect(await s.aulasDoAluno(bia)).toEqual([]);
+  });
+
+  it('professor marca e desmarca mensalidades; outro professor não vê', async () => {
+    const ana = await professor();
+    const beto = await professor('beto@escola.com');
+    await s.cadastrar({ tipo: 'aluno', nome: 'Bia', email: 'bia@x.com', senha: 'senha-forte', codigoTurma: ana.codigoTurma! });
+    const ficha = await s.salvarFicha(ana.id, 'bia@x.com', { telefone: '', observacoes: '', diaPagamento: 10 });
+    expect(ficha.diaPagamento).toBe(10);
+    await expect(s.salvarFicha(ana.id, 'bia@x.com', { telefone: '', observacoes: '', diaPagamento: 32 })).rejects.toThrow('1 a 31');
+
+    const dez = await s.marcarPagamento(ana.id, 'bia@x.com', '2026-12');
+    await s.marcarPagamento(ana.id, 'bia@x.com', '2026-11');
+    expect((await s.marcarPagamento(ana.id, 'bia@x.com', '2026-12')).id).toBe(dez.id); // marcar de novo não duplica
+    await expect(s.marcarPagamento(beto.id, 'bia@x.com', '2026-12')).rejects.toThrow();
+    expect((await s.turma(ana.id)).pagamentos.map((p) => p.mes)).toEqual(['2026-12', '2026-11']);
+    expect((await s.turma(beto.id)).pagamentos).toEqual([]);
+
+    await s.desmarcarPagamento(beto.id, dez.id); // não é dele: nada muda
+    expect((await s.turma(ana.id)).pagamentos).toHaveLength(2);
+    await s.desmarcarPagamento(ana.id, dez.id);
+    expect((await s.turma(ana.id)).pagamentos.map((p) => p.mes)).toEqual(['2026-11']);
   });
 });

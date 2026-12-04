@@ -1,5 +1,6 @@
 import { abrirLinkDoEmail, ConfirmeEmail, definirNovaSenha, ErroConta, pedirNovaSenha, servidor, type Conta, type Turma } from '../contas';
 import { RETORNO_EMAIL } from '../supabase';
+import { mesDe, nomeMes, pagamentoDoMes, situacao, somarMeses, TEXTO_SITUACAO, vencimento, type Situacao } from '../pagamentos/mensalidade';
 import { contarExercicios } from '../exercicios/biblioteca';
 import { carregarResultados, totalPraticas } from '../exercicios/resultados';
 import { iniciarAgenda, linhaAula, resumoAulas } from './agenda';
@@ -31,6 +32,9 @@ const iniciais = (texto: string) =>
     .slice(0, 2)
     .map((p) => p[0])
     .join('') || '?';
+
+/** Cor da etiqueta de cada situação da mensalidade. */
+const CLASSE_SITUACAO: Record<Situacao, string> = { pago: 'ok', 'a-vencer': '', 'vence-hoje': 'warn', atrasado: 'bad', 'sem-dia': '' };
 
 const mensagem = (erro: unknown) => (erro instanceof ErroConta ? erro.message : 'Algo deu errado. Tente de novo.');
 
@@ -88,6 +92,8 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
   let telaAtual: Tela | null = null;
   /** E-mail do aluno com a ficha aberta no painel. */
   let fichaAberta: string | null = null;
+  /** Aviso para mostrar na ficha depois de redesenhá-la (ex.: "Ficha salva."). */
+  let avisoFichaDepois = '';
 
   const agenda = iniciarAgenda({ aoMudar: () => void atualizarTurma(), irParaAgenda: () => irPara('agenda') });
 
@@ -332,6 +338,14 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
       etiqueta.title = ativo ? 'Já tem conta e está na turma' : 'Convidado: ainda não criou a conta';
       celEmail.append(criar('span', 'mail-text', email), etiqueta);
       const celAulas = criar('span', 'classes', resumoAulas(turma.aulas.filter((a) => a.alunoEmail === email)));
+      const mesAtual = mesDe(new Date());
+      const pagoAgora = !!pagamentoDoMes(turma.pagamentos, email, mesAtual);
+      const sit = situacao(turma.fichas.find((f) => f.alunoEmail === email)?.diaPagamento ?? null, pagoAgora, mesAtual, new Date());
+      if (sit === 'pago' || sit === 'atrasado' || sit === 'vence-hoje') {
+        const tag = criar('span', `status-tag ${CLASSE_SITUACAO[sit]}`, TEXTO_SITUACAO[sit]);
+        tag.title = `Mensalidade de ${nomeMes(mesAtual)}`;
+        celAulas.append(' ', tag);
+      }
       const botao = criar('button', 'link-danger', acao);
       botao.type = 'button';
       botao.setAttribute('aria-label', `${acao}: ${nome}`);
@@ -401,18 +415,28 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     const form = criar('form', 'form-grid');
     form.innerHTML = `
       <div class="field"><label for="detailPhone">WhatsApp</label><input id="detailPhone" name="phone" type="tel" maxlength="30" placeholder="(11) 90000-0000"></div>
+      <div class="field"><label for="detailPayDay">Dia do pagamento</label><select id="detailPayDay" name="payDay"><option value="">Não definido</option>${Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">Todo dia ${i + 1}</option>`).join('')}</select></div>
       <div class="field span-2"><label for="detailNotes">Anotações <span class="opt">só você vê</span></label><textarea id="detailNotes" name="notes" rows="3" maxlength="1000" placeholder="Ex.: repertório, pontos a trabalhar, forma de pagamento"></textarea></div>
       <div class="form-actions span-2"><p class="form-status" role="status"></p><button class="btn secondary" type="submit">Salvar ficha</button></div>`;
     form.querySelector<HTMLInputElement>('#detailPhone')!.value = ficha?.telefone ?? '';
     form.querySelector<HTMLTextAreaElement>('#detailNotes')!.value = ficha?.observacoes ?? '';
+    form.querySelector<HTMLSelectElement>('#detailPayDay')!.value = ficha?.diaPagamento ? String(ficha.diaPagamento) : '';
     const avisoFicha = form.querySelector<HTMLElement>('.form-status')!;
+    if (avisoFichaDepois) status(avisoFicha, avisoFichaDepois, 'ok');
+    avisoFichaDepois = '';
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
       const dados = new FormData(form);
       void enviando(form, async () => {
         try {
-          await servidor.salvarFicha(prof.id, email, { telefone: String(dados.get('phone') ?? ''), observacoes: String(dados.get('notes') ?? '') });
-          status(avisoFicha, 'Ficha salva.', 'ok');
+          const dia = String(dados.get('payDay') ?? '');
+          await servidor.salvarFicha(prof.id, email, {
+            telefone: String(dados.get('phone') ?? ''),
+            observacoes: String(dados.get('notes') ?? ''),
+            diaPagamento: dia ? Number(dia) : null,
+          });
+          avisoFichaDepois = 'Ficha salva.';
+          await atualizarTurma();
         } catch (erro) {
           status(avisoFicha, mensagem(erro), 'erro');
         }
@@ -429,7 +453,55 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     for (const a of doAluno) aulas.append(linhaAula(a, { aoEditar: () => agenda.abrirForm({ aula: a }) }));
     if (!doAluno.length) aulas.append(criar('p', 'muted small', 'Nenhum horário marcado.'));
 
-    painel.append(cab, ...(perfil ? [perfil] : []), form, sub, aulas);
+    painel.append(cab, ...(perfil ? [perfil] : []), form, ...desenharMensalidade(turma, prof, email, ficha?.diaPagamento ?? null, (contaAluno ?? convite)!.criadoEm), sub, aulas);
+  }
+
+  /** Mensalidade na ficha: o mês atual e os anteriores, cada um com "Marcar como pago" / "Desfazer". */
+  function desenharMensalidade(turma: Turma, prof: Conta, email: string, dia: number | null, desde: number): HTMLElement[] {
+    const hoje = new Date();
+    const atual = mesDe(hoje);
+    const primeiro = mesDe(new Date(desde));
+    const doAluno = turma.pagamentos.filter((p) => p.alunoEmail === email);
+    // Últimos 6 meses desde que o aluno entrou, mais qualquer mês já marcado como pago (até 12 linhas).
+    const meses = [...new Set([...Array.from({ length: 6 }, (_, i) => somarMeses(atual, -i)).filter((m) => m >= primeiro), ...doAluno.map((p) => p.mes)])]
+      .filter((m) => m <= atual)
+      .sort()
+      .reverse()
+      .slice(0, 12);
+
+    const sub = criar('div', 'detail-sub');
+    sub.append(criar('span', undefined, 'Mensalidade'), criar('span', 'pay-hint', dia ? `vence todo dia ${dia}` : 'defina o dia do pagamento acima'));
+    const lista = criar('div', 'pay-list');
+    const aviso = criar('p', 'form-status');
+    aviso.setAttribute('role', 'status');
+
+    for (const mes of meses) {
+      const pago = pagamentoDoMes(doAluno, email, mes);
+      const sit = situacao(dia, !!pago, mes, hoje);
+      const linha = criar('div', mes === atual ? 'pay-row current' : 'pay-row');
+      const nome = criar('span', 'pay-month', nomeMes(mes).replace(/^./, (c) => c.toUpperCase()));
+      let texto = TEXTO_SITUACAO[sit];
+      if (pago) texto = `Pago em ${new Date(pago.pagoEm).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
+      else if (sit === 'a-vencer' && dia) texto = `Vence em ${vencimento(mes, dia).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
+      const tag = criar('span', `status-tag ${CLASSE_SITUACAO[sit]}`, texto);
+      const botao = criar('button', pago ? 'btn ghost sm' : 'btn secondary sm', pago ? 'Desfazer' : 'Marcar como pago');
+      botao.type = 'button';
+      botao.setAttribute('aria-label', `${pago ? 'Desfazer pagamento de' : 'Marcar como pago'} ${nomeMes(mes)}`);
+      botao.addEventListener('click', async () => {
+        botao.disabled = true;
+        try {
+          if (pago) await servidor.desmarcarPagamento(prof.id, pago.id);
+          else await servidor.marcarPagamento(prof.id, email, mes);
+          void atualizarTurma();
+        } catch (erro) {
+          botao.disabled = false;
+          status(aviso, mensagem(erro), 'erro');
+        }
+      });
+      linha.append(nome, tag, botao);
+      lista.append(linha);
+    }
+    return [sub, lista, aviso];
   }
 
   formAluno.addEventListener('submit', (evento) => {

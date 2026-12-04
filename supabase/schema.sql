@@ -75,7 +75,19 @@ create table public.fichas (
   aluno_email   text not null,
   telefone      text not null default '',
   observacoes   text not null default '',
+  -- Dia do mês em que o aluno paga a mensalidade (null = não definido).
+  dia_pagamento smallint check (dia_pagamento between 1 and 31),
   primary key (professor_id, aluno_email)
+);
+
+-- Mensalidades pagas (controle simples do professor: marcou, está pago). mes = dia 1 do mês.
+create table public.pagamentos (
+  id            uuid primary key default gen_random_uuid(),
+  professor_id  uuid not null references public.contas (id) on delete cascade,
+  aluno_email   text not null,
+  mes           date not null check (extract(day from mes) = 1),
+  pago_em       timestamptz not null default now(),
+  unique (professor_id, aluno_email, mes)
 );
 
 -- Aulas semanais fixas. dia: 0 = domingo … 6 = sábado.
@@ -281,6 +293,7 @@ $$;
 
 -- ---------- Segurança por linha ----------
 alter table public.fichas     enable row level security;
+alter table public.pagamentos enable row level security;
 alter table public.aulas      enable row level security;
 alter table public.contas     enable row level security;
 alter table public.convites   enable row level security;
@@ -310,6 +323,7 @@ create policy resultados_professor on public.resultados for select using (public
 
 -- Ficha: só o professor (as anotações são privadas dele).
 create policy fichas_professor on public.fichas for all using (professor_id = auth.uid()) with check (professor_id = auth.uid());
+create policy pagamentos_professor on public.pagamentos for all using (professor_id = auth.uid()) with check (professor_id = auth.uid());
 
 -- Aulas: o professor gerencia as dele; o aluno lê as próprias com o professor atual.
 create policy aulas_professor on public.aulas for all using (professor_id = auth.uid()) with check (professor_id = auth.uid());

@@ -1,3 +1,5 @@
+import type { Pagamento } from '../pagamentos/mensalidade';
+
 // Contas do sistema. Há três jeitos de usar:
 // - professor: tem a própria turma (alunos) e a própria biblioteca de exercícios;
 // - aluno de professor: entrou na turma de um professor e pratica os exercícios dele;
@@ -48,6 +50,8 @@ export interface FichaAluno {
   alunoEmail: string;
   telefone: string;
   observacoes: string;
+  /** Dia do mês em que o aluno paga (1–31), ou null. */
+  diaPagamento: number | null;
 }
 
 export type NovaAula = Omit<Aula, 'id' | 'professorId' | 'criadoEm'> & { id?: string };
@@ -57,6 +61,7 @@ export interface Turma {
   convites: Convite[];
   fichas: FichaAluno[];
   aulas: Aula[];
+  pagamentos: Pagamento[];
 }
 
 export class ErroConta extends Error {}
@@ -75,7 +80,10 @@ export interface Servidor {
   // Professor
   turma(professorId: string): Promise<Turma>;
   convidarAluno(professorId: string, nome: string, email: string, telefone?: string): Promise<Convite>;
-  salvarFicha(professorId: string, alunoEmail: string, dados: Pick<FichaAluno, 'telefone' | 'observacoes'>): Promise<FichaAluno>;
+  salvarFicha(professorId: string, alunoEmail: string, dados: Pick<FichaAluno, 'telefone' | 'observacoes' | 'diaPagamento'>): Promise<FichaAluno>;
+  /** Marca a mensalidade do mês ("2026-12") como paga. */
+  marcarPagamento(professorId: string, alunoEmail: string, mes: string): Promise<Pagamento>;
+  desmarcarPagamento(professorId: string, pagamentoId: string): Promise<void>;
   /** Cria ou altera uma aula semanal. Recusa horário que bate com outra aula do professor. */
   salvarAula(professorId: string, aula: NovaAula): Promise<Aula>;
   excluirAula(professorId: string, aulaId: string): Promise<void>;

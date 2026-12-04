@@ -3,6 +3,7 @@
 // Em produção, troque por uma versão que fale com o banco (veja supabase/schema.sql).
 
 import { conflito, descrever, ordenar, validarHorario } from '../agenda/horarios';
+import type { Pagamento } from '../pagamentos/mensalidade';
 import { ErroConta, type Aula, type Conta, type Convite, type FichaAluno, type NovaConta, type Servidor, type Turma } from './tipos';
 
 export interface Armazenamento {
@@ -21,6 +22,7 @@ const CHAVE_CONVITES = 'afinador-vocal-convites';
 const CHAVE_SESSAO = 'afinador-vocal-sessao';
 const CHAVE_FICHAS = 'afinador-vocal-fichas';
 const CHAVE_AULAS = 'afinador-vocal-aulas';
+const CHAVE_PAGAMENTOS = 'afinador-vocal-pagamentos';
 
 /** Letras e números sem os que se confundem (0/O, 1/I/L). */
 const ALFABETO_CODIGO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -74,6 +76,7 @@ export function criarServidorLocal(armazenamento: Armazenamento): Servidor {
   const convites = () => lerLista<Convite>(CHAVE_CONVITES);
   const fichas = () => lerLista<FichaAluno>(CHAVE_FICHAS);
   const aulas = () => lerLista<Aula>(CHAVE_AULAS);
+  const pagamentos = () => lerLista<Pagamento>(CHAVE_PAGAMENTOS);
 
   /** E-mails dos alunos do professor: os que têm conta e os convidados. */
   function emailsDaTurma(professorId: string): Set<string> {
@@ -204,6 +207,9 @@ export function criarServidorLocal(armazenamento: Armazenamento): Servidor {
         convites: convites().filter((c) => c.professorId === professorId),
         fichas: fichas().filter((f) => f.professorId === professorId),
         aulas: ordenar(aulas().filter((a) => a.professorId === professorId)),
+        pagamentos: pagamentos()
+          .filter((p) => p.professorId === professorId)
+          .sort((a, b) => b.mes.localeCompare(a.mes)),
       };
     },
 
@@ -221,17 +227,36 @@ export function criarServidorLocal(armazenamento: Armazenamento): Servidor {
       }
       const convite: Convite = { id: novoId(), professorId, nome: nomeLimpo, email: emailLimpo, criadoEm: Date.now() };
       gravarLista(CHAVE_CONVITES, [...convites(), convite]);
-      if (telefone.trim()) gravarFicha({ professorId, alunoEmail: emailLimpo, telefone: telefone.trim(), observacoes: '' });
+      if (telefone.trim()) gravarFicha({ professorId, alunoEmail: emailLimpo, telefone: telefone.trim(), observacoes: '', diaPagamento: null });
       return convite;
     },
 
-    async salvarFicha(professorId, alunoEmail, { telefone, observacoes }) {
+    async salvarFicha(professorId, alunoEmail, { telefone, observacoes, diaPagamento }) {
       professor(professorId);
       const email = normalizarEmail(alunoEmail);
       if (!emailsDaTurma(professorId).has(email)) throw new ErroConta('Esse aluno não é da sua turma.');
-      const ficha: FichaAluno = { professorId, alunoEmail: email, telefone: telefone.trim(), observacoes: observacoes.trim() };
+      if (diaPagamento !== null && (!Number.isInteger(diaPagamento) || diaPagamento < 1 || diaPagamento > 31))
+        throw new ErroConta('O dia do pagamento vai de 1 a 31.');
+      const ficha: FichaAluno = { professorId, alunoEmail: email, telefone: telefone.trim(), observacoes: observacoes.trim(), diaPagamento };
       gravarFicha(ficha);
       return ficha;
+    },
+
+    async marcarPagamento(professorId, alunoEmail, mes) {
+      professor(professorId);
+      const email = normalizarEmail(alunoEmail);
+      if (!emailsDaTurma(professorId).has(email)) throw new ErroConta('Esse aluno não é da sua turma.');
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) throw new ErroConta('Mês inválido.');
+      const existente = pagamentos().find((p) => p.professorId === professorId && p.alunoEmail === email && p.mes === mes);
+      if (existente) return existente;
+      const novo: Pagamento = { id: crypto.randomUUID(), professorId, alunoEmail: email, mes, pagoEm: Date.now() };
+      gravarLista(CHAVE_PAGAMENTOS, [...pagamentos(), novo]);
+      return novo;
+    },
+
+    async desmarcarPagamento(professorId, pagamentoId) {
+      professor(professorId);
+      gravarLista(CHAVE_PAGAMENTOS, pagamentos().filter((p) => !(p.id === pagamentoId && p.professorId === professorId)));
     },
 
     async salvarAula(professorId, dados) {
