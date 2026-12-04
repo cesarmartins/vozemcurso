@@ -1,0 +1,36 @@
+# Redes sociais do Voz em Curso
+
+Imagens geradas por `bash scripts/imagens/redes/gerar.sh` (edite os HTML de lá e rode de novo).
+
+| Arquivo | Onde usar | Tamanho |
+|---|---|---|
+| foto-perfil.png | Foto de perfil em todas as redes (Instagram, TikTok, YouTube, LinkedIn, Facebook, WhatsApp) | 1080×1080 |
+| capa-youtube.png | Banner do canal do YouTube (a parte do centro aparece em todos os aparelhos) | 2560×1440 |
+| capa-linkedin.png | Capa da página da empresa no LinkedIn | 1128×191 |
+| destaques/1-como.png … 5-duvidas.png | Capas dos destaques do Instagram (Como funciona, Professores, Alunos, Planos, Dúvidas) | 1080×1920 |
+
+| post-lancamento.png | Publicação de lançamento (LinkedIn e Instagram) | 1080×1350 |
+| videos/reel-1-afina.mp4 | Reel / TikTok / Shorts "Você afina ou acha que afina?" (sem som: escolha a música no app) | 1080×1920, 15 s |
+
+Plano de postagens: [calendario-30-dias.md](calendario-30-dias.md).
+Vídeos: edite `scripts/imagens/redes/reel-afina.html` e rode
+`node scripts/imagens/redes/gravar-video.mjs scripts/imagens/redes/reel-afina.html redes-sociais/videos/reel-1-afina.mp4`
+(precisa do ffmpeg: `brew install ffmpeg`).
+
+## Textos prontos
+
+**Instagram / TikTok (bio, até 150 caracteres)**
+Treino vocal com afinador, rotina e exercícios do seu professor 🎤
+Para professores e alunos de canto · 7 dias grátis ⬇️
+Link: https://vozemcurso.com.br
+
+**LinkedIn (slogan)**
+Afinador, rotina de treino e agenda para professores de canto e seus alunos.
+
+**YouTube / Facebook (descrição)**
+O Voz em Curso é o app de treino vocal para aulas de canto. O aluno pratica em casa com afinador
+em tempo real, rotina de treino diária e os exercícios que o professor manda; o professor acompanha
+a afinação nota a nota, organiza a turma e a agenda das aulas. Teste grátis por 7 dias em
+https://vozemcurso.com.br · Contato: contato@vozemcurso.com.br
+
+**Nomes de usuário:** use o mesmo em todas: @vozemcurso (ou @vozemcurso.app se estiver ocupado).

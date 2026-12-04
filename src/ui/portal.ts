@@ -1,4 +1,5 @@
-import { ConfirmeEmail, ErroConta, servidor, type Conta, type Turma } from '../contas';
+import { abrirLinkDoEmail, ConfirmeEmail, definirNovaSenha, ErroConta, pedirNovaSenha, servidor, type Conta, type Turma } from '../contas';
+import { RETORNO_EMAIL } from '../supabase';
 import { contarExercicios } from '../exercicios/biblioteca';
 import { carregarResultados, totalPraticas } from '../exercicios/resultados';
 import { iniciarAgenda, linhaAula, resumoAulas } from './agenda';
@@ -69,6 +70,8 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
   const app = el('appShell');
   const formEntrar = el<HTMLFormElement>('loginForm');
   const formCriar = el<HTMLFormElement>('signupForm');
+  const formEsqueci = el<HTMLFormElement>('forgotForm');
+  const formNovaSenha = el<HTMLFormElement>('newPasswordForm');
   const campoCodigo = el('signupCodeField');
   const lista = el('studentList');
   const formAluno = el<HTMLFormElement>('studentForm');
@@ -132,11 +135,13 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
 
   // ---------- Entrar / criar conta ----------
 
-  function mostrarEntrada(modo: 'entrar' | 'criar') {
+  type Modo = 'entrar' | 'criar' | 'esqueci' | 'nova-senha';
+  function mostrarEntrada(modo: Modo) {
     formEntrar.hidden = modo !== 'entrar';
     formCriar.hidden = modo !== 'criar';
-    status(el('loginStatus'), '');
-    status(el('signupStatus'), '');
+    formEsqueci.hidden = modo !== 'esqueci';
+    formNovaSenha.hidden = modo !== 'nova-senha';
+    for (const id of ['loginStatus', 'signupStatus', 'forgotStatus', 'newPasswordStatus']) status(el(id), '');
   }
 
   function atualizarCampoCodigo() {
@@ -150,7 +155,10 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     if (codigo) el<HTMLInputElement>('signupCode').value = codigo.toUpperCase();
     const tipo = hash === 'criar-professor' ? 'professor' : hash === 'criar-aluno' || codigo ? 'aluno' : null;
     if (tipo) formCriar.querySelector<HTMLInputElement>(`input[name="role"][value="${tipo}"]`)!.checked = true;
-    mostrarEntrada(hash.startsWith('criar') || codigo ? 'criar' : 'entrar');
+    if (hash === 'esqueci-senha') {
+      el<HTMLInputElement>('forgotEmail').value = el<HTMLInputElement>('loginEmail').value;
+      mostrarEntrada('esqueci');
+    } else mostrarEntrada(hash.startsWith('criar') || codigo ? 'criar' : 'entrar');
     atualizarCampoCodigo();
   }
 
@@ -194,6 +202,37 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
           return;
         }
         status(el('signupStatus'), mensagem(erro), 'erro');
+      }
+    });
+  });
+
+  formEsqueci.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const email = String(new FormData(formEsqueci).get('email') ?? '');
+    void enviando(formEsqueci, async () => {
+      try {
+        await pedirNovaSenha(email);
+        status(el('forgotStatus'), 'Pronto! Se existir uma conta com esse e-mail, o link chega em alguns minutos. Confira também o spam.', 'ok');
+      } catch (erro) {
+        status(el('forgotStatus'), mensagem(erro), 'erro');
+      }
+    });
+  });
+
+  /** Conta de quem voltou pelo link "trocar senha": entra no app depois de salvar a senha nova. */
+  let aguardandoSenha: Conta | null = null;
+  formNovaSenha.addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const senha = String(new FormData(formNovaSenha).get('password') ?? '');
+    void enviando(formNovaSenha, async () => {
+      try {
+        await definirNovaSenha(senha);
+        formNovaSenha.reset();
+        const pronta = aguardandoSenha;
+        aguardandoSenha = null;
+        if (pronta) abrirApp(pronta);
+      } catch (erro) {
+        status(el('newPasswordStatus'), mensagem(erro), 'erro');
       }
     });
   });
@@ -552,16 +591,39 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
   // Quem já entrou antes continua logado.
   telaLogin.hidden = true;
   app.hidden = true;
-  void servidor
-    .contaAtual()
-    .catch(() => null)
-    .then((salva) => {
-      if (salva) abrirApp(salva);
-      else {
-        telaLogin.hidden = false;
-        lerEndereco();
+  async function iniciar() {
+    // Chegou pelo link de um e-mail nosso (/app/?token_hash=...): confirma o código primeiro.
+    let erroLink = '';
+    if (RETORNO_EMAIL.tokenHash) {
+      try {
+        await abrirLinkDoEmail(RETORNO_EMAIL.tokenHash, RETORNO_EMAIL.tipo);
+      } catch (erro) {
+        erroLink = mensagem(erro);
       }
-    });
+      history.replaceState(null, '', location.pathname);
+    } else if (RETORNO_EMAIL.erro) {
+      erroLink =
+        RETORNO_EMAIL.erro === 'otp_expired'
+          ? 'Esse link expirou ou já foi usado. Entre com sua senha ou peça um novo em “Esqueci minha senha”.'
+          : 'Não deu certo abrir esse link. Tente entrar com seu e-mail e senha.';
+      history.replaceState(null, '', location.pathname);
+    }
+
+    const salva = await servidor.contaAtual().catch(() => null);
+    if (salva && RETORNO_EMAIL.tipo === 'recovery' && !erroLink) {
+      // Voltou pelo link "trocar senha": primeiro cria a senha nova.
+      aguardandoSenha = salva;
+      history.replaceState(null, '', location.pathname);
+      telaLogin.hidden = false;
+      mostrarEntrada('nova-senha');
+    } else if (salva) abrirApp(salva);
+    else {
+      telaLogin.hidden = false;
+      lerEndereco();
+      if (erroLink) status(el('loginStatus'), erroLink, 'erro');
+    }
+  }
+  void iniciar();
 
   return { irPara, conta: () => conta };
 }

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Voz em Curso</title></head>
+<body style="margin:0;padding:0;background:#EEF3F2;font-family:Arial,Helvetica,sans-serif;color:#1B2A31">
+<div style="display:none;max-height:0;overflow:hidden">Confirme seu e-mail e comece a usar o Voz em Curso.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EEF3F2;padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border-radius:16px;overflow:hidden">
+<tr><td style="background:#0B1217;padding:22px 28px">
+  <img src="https://vozemcurso.com.br/apple-touch-icon.png" width="36" height="36" alt="" style="vertical-align:middle;border-radius:9px">
+  <span style="vertical-align:middle;margin-left:10px;font-size:20px;font-weight:bold;color:#F2F6F8;letter-spacing:-0.5px">voz <span style="color:#4FD3C6;font-weight:normal">em curso</span></span>
+</td></tr>
+<tr><td style="padding:30px 28px 8px;font-size:16px;line-height:1.6">
+
+<h1 style="margin:0 0 14px;font-size:24px;line-height:1.25;color:#0B1217">Boas-vindas ao Voz em Curso{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! 🎤</h1>
+<p style="margin:0 0 6px">Falta só confirmar seu e-mail para ativar a conta:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0"><tr><td style="background:#0D7A72;border-radius:999px">
+  <a href="{{ .SiteURL }}/app/?token_hash={{ .TokenHash }}&amp;type=signup" style="display:inline-block;padding:14px 30px;color:#FFFFFF;font-weight:bold;font-size:16px;text-decoration:none">Confirmar meu e-mail</a>
+</td></tr></table>
+<p style="margin:0 0 18px;font-size:13px;color:#6B7A84">Se o botão não funcionar, copie e cole este endereço no navegador:<br><a href="{{ .SiteURL }}/app/?token_hash={{ .TokenHash }}&amp;type=signup" style="color:#0D7A72;word-break:break-all">{{ .SiteURL }}/app/?token_hash={{ .TokenHash }}&amp;type=signup</a></p>
+{{ if eq .Data.tipo "professor" }}
+<p style="margin:0 0 10px"><b>Seus primeiros passos como professor:</b></p>
+<ol style="margin:0 0 18px;padding-left:22px">
+<li style="margin:0 0 8px"><b>Convide seus alunos</b>: no Painel, cadastre o nome e o e-mail, ou mande o <b>código da sua turma</b> pelo WhatsApp.</li>
+<li style="margin:0 0 8px"><b>Suba seus exercícios</b>: na Biblioteca, envie os áudios de piano e marque “Mandar para a rotina”.</li>
+<li style="margin:0 0 8px"><b>Organize a agenda</b>: cadastre os horários das aulas e veja quem tem aula hoje.</li>
+<li style="margin:0 0 8px"><b>Acompanhe</b>: a cada prática, você vê nota a nota como o aluno afinou.</li>
+</ol>
+<p style="margin:0 0 18px">Você tem <b>7 dias grátis</b> para testar com a sua turma. Depois, são R$&nbsp;9,90 por aluno por mês.</p>
+{{ else }}
+<p style="margin:0 0 10px"><b>Seus primeiros passos:</b></p>
+<ol style="margin:0 0 18px;padding-left:22px">
+<li style="margin:0 0 8px"><b>Abra o Treino</b>: sua rotina diária já está pronta, começando pelos aparelhos (canudo, Lax Vox) e o aquecimento.</li>
+<li style="margin:0 0 8px"><b>Cante com o afinador</b>: ele mostra na hora se você está no tom, acima ou abaixo.</li>
+<li style="margin:0 0 8px"><b>Tem professor?</b> Peça o código da turma e digite em “Meu perfil” para receber os exercícios dele.</li>
+<li style="margin:0 0 8px"><b>Treine todo dia</b>: 15 minutos por dia valem mais que 2 horas uma vez por semana.</li>
+</ol>
+<p style="margin:0 0 18px">Você tem <b>7 dias grátis</b> para experimentar tudo.</p>
+{{ end }}
+<p style="margin:0 0 18px;font-size:13px;color:#6B7A84">Não criou uma conta no Voz em Curso? Pode ignorar este e-mail.</p>
+
+</td></tr>
+<tr><td style="padding:22px 28px 28px;font-size:12px;line-height:1.6;color:#6B7A84;border-top:1px solid #E3EAEC">
+  Este e-mail foi enviado automaticamente, não precisa responder. Dúvidas? Escreva para
+  <a href="mailto:contato@vozemcurso.com.br" style="color:#0D7A72">contato@vozemcurso.com.br</a>.<br>
+  Voz em Curso · <a href="https://vozemcurso.com.br" style="color:#0D7A72">vozemcurso.com.br</a>
+</td></tr>
+</table>
+</td></tr></table>
+</body></html>

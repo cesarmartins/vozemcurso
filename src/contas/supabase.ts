@@ -103,6 +103,37 @@ async function contaObrigatoria(): Promise<Conta> {
 
 const emailValido = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
+/**
+ * Confirma o código do link do e-mail (/app/?token_hash=...&type=...) e abre a sessão.
+ * Feito aqui, e não no link, para que antivírus que "visitam" os links não gastem o código.
+ */
+export async function abrirLinkDoEmail(tokenHash: string, tipo: string): Promise<void> {
+  const tipos = ['signup', 'recovery', 'email_change', 'email', 'invite', 'magiclink'] as const;
+  const t = tipos.find((x) => x === tipo);
+  if (!t) throw new ErroConta('Link inválido.');
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: t });
+  if (error) throw new ErroConta('Esse link expirou ou já foi usado. Entre com sua senha ou peça um novo em “Esqueci minha senha”.');
+}
+
+/** Manda o e-mail com o link para criar uma senha nova (o link volta para /app/). */
+export async function pedirNovaSenha(email: string): Promise<void> {
+  const emailLimpo = normalizarEmail(email);
+  if (!emailValido(emailLimpo)) throw new ErroConta('Informe um e-mail válido.');
+  const { error } = await supabase.auth.resetPasswordForEmail(emailLimpo, { redirectTo: `${location.origin}/app/` });
+  if (error) falha(error, 'Não consegui enviar o e-mail. Tente de novo em alguns minutos.');
+}
+
+/** Troca a senha de quem voltou pelo link do e-mail (já está com a sessão aberta). */
+export async function definirNovaSenha(senha: string): Promise<void> {
+  if (senha.length < SENHA_MIN) throw new ErroConta(`A senha precisa ter pelo menos ${SENHA_MIN} caracteres.`);
+  const { error } = await supabase.auth.updateUser({ password: senha });
+  if (error) {
+    if (/different from the old|same password/i.test(error.message)) throw new ErroConta('A senha nova precisa ser diferente da anterior.');
+    if (/weak|pwned|leaked/i.test(error.message)) throw new ErroConta('Essa senha é fácil de adivinhar. Escolha outra.');
+    falha(error, 'Não consegui trocar a senha. Peça outro link.');
+  }
+}
+
 export function criarServidorSupabase(): Servidor {
   const servidor: Servidor = {
     contaAtual: minhaConta,

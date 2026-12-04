@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Capa de destaque do Instagram (1080×1920). O Instagram mostra só o círculo do centro.
+     Use ?i=como|professores|alunos|planos|duvidas -->
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+body{background:radial-gradient(520px 520px at 50% 50%,#18796F 0%,#0B3734 100%);display:grid;place-items:center}
+svg{width:460px;height:460px}
+</style></head><body><svg id="s" viewBox="0 0 48 48" fill="none" stroke="#8CEFE1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></svg>
+<script>
+const ic={
+ como:'<circle cx="24" cy="24" r="19"/><path d="M20 16.5v15l12-7.5z" fill="#8CEFE1"/>',
+ professores:'<rect x="3" y="8" width="26" height="19" rx="2.5"/><path d="M8 14c3 0 4 8 7 8s3.5-5 6.5-6.5"/><circle cx="23.5" cy="14.5" r="1.8" fill="#F6B865" stroke="#F6B865"/><path d="M10 27l-3 8M22 27l3 8"/><circle cx="38" cy="17" r="4.5"/><path d="M30 41c0-7 3.6-12 8-12s8 5 8 12"/><path d="M33.5 31.5L28 24"/>',
+ alunos:'<rect x="17" y="5" width="14" height="23" rx="7"/><path d="M10 22a14 14 0 0 0 28 0M24 36v7M17 43h14"/><path d="M21 13h6M21 19h6" stroke-opacity=".5"/>',
+ planos:'<path d="M26 6h14v14L21 39a3 3 0 0 1-4.2 0L9 31.2a3 3 0 0 1 0-4.2z"/><circle cx="33" cy="13" r="2.6" fill="#F6B865" stroke="#F6B865"/>',
+ duvidas:'<circle cx="24" cy="24" r="19"/><path d="M18.5 18.5a5.5 5.5 0 1 1 7.7 5c-1.4.7-2.2 1.8-2.2 3.3v1.2"/><circle cx="24" cy="34" r="1.4" fill="#F6B865" stroke="#F6B865"/>'};
+document.getElementById('s').innerHTML=ic[new URLSearchParams(location.search).get('i')]||ic.como;
+</script></body></html>
