@@ -1,5 +1,7 @@
 import { abrirLinkDoEmail, ConfirmeEmail, definirNovaSenha, ErroConta, pedirNovaSenha, servidor, type Conta, type Turma } from '../contas';
 import { RETORNO_EMAIL } from '../supabase';
+import { souAdmin } from '../admin/servidor';
+import { iniciarAdmin } from './admin';
 import { mesDe, nomeMes, pagamentoDoMes, situacao, somarMeses, TEXTO_SITUACAO, vencimento, type Situacao } from '../pagamentos/mensalidade';
 import { contarExercicios } from '../exercicios/biblioteca';
 import { carregarResultados, totalPraticas } from '../exercicios/resultados';
@@ -8,7 +10,7 @@ import type { ContextoBiblioteca } from './biblioteca';
 
 // Entrada (login e cadastro), turma do professor e perfil do aluno.
 
-export type Tela = 'painel' | 'agenda' | 'treino' | 'perfil' | 'biblioteca' | 'afinador';
+export type Tela = 'painel' | 'agenda' | 'treino' | 'perfil' | 'biblioteca' | 'afinador' | 'admin';
 
 export interface OpcoesPortal {
   /** Chamado ao entrar e sempre que muda o que a biblioteca deve mostrar. */
@@ -23,7 +25,7 @@ export interface ControlePortal {
   conta(): Conta | null;
 }
 
-const TELAS: Tela[] = ['painel', 'agenda', 'treino', 'perfil', 'biblioteca', 'afinador'];
+const TELAS: Tela[] = ['painel', 'agenda', 'treino', 'perfil', 'biblioteca', 'afinador', 'admin'];
 
 const iniciais = (texto: string) =>
   texto
@@ -95,6 +97,14 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
   /** Aviso para mostrar na ficha depois de redesenhá-la (ex.: "Ficha salva."). */
   let avisoFichaDepois = '';
 
+  /** A conta logada é administradora do Voz em Curso (o banco confere de novo em cada consulta). */
+  let ehAdmin = false;
+  const painelAdmin = iniciarAdmin();
+  function mostrarAdmin(sim: boolean) {
+    ehAdmin = sim;
+    document.querySelectorAll<HTMLElement>('[data-admin]').forEach((n) => (n.hidden = !sim));
+  }
+
   const agenda = iniciarAgenda({ aoMudar: () => void atualizarTurma(), irParaAgenda: () => irPara('agenda') });
 
   // ---------- Navegação ----------
@@ -103,6 +113,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     if (!conta) return;
     if ((tela === 'painel' || tela === 'agenda') && conta.tipo !== 'professor') tela = 'perfil';
     if (tela === 'perfil' && conta.tipo !== 'aluno') tela = 'painel';
+    if (tela === 'admin' && !ehAdmin) tela = conta.tipo === 'professor' ? 'painel' : 'treino';
     if (telaAtual === 'afinador' && tela !== 'afinador') opcoes.aoSairDoAfinador();
     telaAtual = tela;
     views.forEach((v, t) => (v.hidden = t !== tela));
@@ -111,6 +122,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
       else b.removeAttribute('aria-current');
     });
     if (tela === 'painel' || tela === 'agenda') void atualizarTurma();
+    if (tela === 'admin') void painelAdmin.atualizar();
     window.scrollTo({ top: 0 });
   }
 
@@ -258,6 +270,11 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     status(avisoEntrarTurma, '');
     telaLogin.hidden = true;
     app.hidden = false;
+    mostrarAdmin(false);
+    const quem = conta;
+    void souAdmin().then((sim) => {
+      if (conta === quem) mostrarAdmin(sim);
+    });
     publicarContexto();
     if (conta.tipo === 'professor') {
       el('classCode').textContent = conta.codigoTurma ?? '—';
@@ -272,6 +289,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     if (telaAtual === 'afinador') opcoes.aoSairDoAfinador();
     telaAtual = null;
     conta = null;
+    mostrarAdmin(false);
     await servidor.sair();
     app.hidden = true;
     telaLogin.hidden = false;

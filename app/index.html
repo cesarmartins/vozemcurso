@@ -15,7 +15,8 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-admin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+      <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-biblioteca" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
     <symbol id="i-afinador" viewBox="0 0 24 24"><path d="M2 12h3l3-8 4 16 3-8h7"/></symbol>
     <symbol id="i-perfil" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></symbol>
@@ -136,6 +137,7 @@
       <button type="button" data-go="perfil" data-papel="aluno"><svg><use href="#i-perfil"/></svg><span>Meu perfil</span></button>
       <button type="button" data-go="biblioteca"><svg><use href="#i-biblioteca"/></svg><span data-label-aluno="Exercícios">Biblioteca</span></button>
       <button type="button" data-go="afinador"><svg><use href="#i-afinador"/></svg><span>Afinador</span></button>
+      <button type="button" data-go="admin" data-admin hidden><svg><use href="#i-admin"/></svg><span>Admin</span></button>
     </nav>
     <div class="sidebar-foot">
       <div class="user-chip"><span class="avatar" id="userAvatar">?</span><span class="user-text"><b id="userEmail">—</b><small id="userRole">—</small></span></div>
@@ -153,7 +155,7 @@
       <div class="kpis">
         <article class="kpi"><span class="kpi-label">Alunos</span><b id="studentCount">0</b><small>ativos na turma</small></article>
         <article class="kpi"><span class="kpi-label">Exercícios</span><b id="exerciseCount">0</b><small>na biblioteca</small></article>
-        <article class="kpi"><span class="kpi-label">Práticas</span><b id="practiceCount">0</b><small>da turma, neste navegador</small></article>
+        <article class="kpi"><span class="kpi-label">Práticas</span><b id="practiceCount">0</b><small>da turma</small></article>
       </div>
       <div class="two-col">
         <div class="stack">
@@ -308,6 +310,31 @@
     </section>
 
     <!-- Afinador -->
+    <section class="view" id="view-admin" hidden>
+      <header class="page-head">
+        <div><p class="eyebrow">Administração</p><h1>Voz em Curso</h1><p class="lead">Professores, alunos e mensalidades da plataforma.</p></div>
+        <div class="page-actions month-nav">
+          <button class="btn ghost sm" type="button" id="adminMesAnt" aria-label="Mês anterior">‹</button>
+          <b id="adminMes" aria-live="polite"></b>
+          <button class="btn ghost sm" type="button" id="adminMesProx" aria-label="Próximo mês">›</button>
+          <button class="btn secondary sm" type="button" id="adminAtualizar">Atualizar</button>
+        </div>
+      </header>
+      <p class="form-status" id="adminAviso" role="status"></p>
+      <div class="kpis admin-kpis" id="adminKpis"></div>
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2>Professores</h2><p>R$ 9,90 por aluno da turma. Clique no nome para ver os alunos.</p></div>
+          <input class="admin-search" type="search" id="adminBusca" placeholder="Buscar nome ou e-mail" aria-label="Buscar professor ou aluno">
+        </div>
+        <div class="table admin-table" id="adminProfessores"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Alunos independentes</h2><p>Estudam sem professor: R$ 9,90 por mês.</p></div></div>
+        <div class="table admin-table" id="adminIndependentes"></div>
+      </section>
+    </section>
+
     <section class="view" id="view-afinador" hidden>
       <header class="page-head">
         <div><p class="eyebrow">Prática</p><h1>Afinador</h1><p class="lead">Afinação, linha melódica e volume da sua voz em tempo real.</p></div>
