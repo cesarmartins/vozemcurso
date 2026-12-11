@@ -665,8 +665,16 @@ button.admin-who:hover b { color: var(--accent); }
 .instalar-dialog .btn { justify-self: end; }
 
 /* Lembrete de treino */
-.lembrete-form { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 14px 18px; align-items: end; }
-.lembrete-form .form-status, .lembrete-acoes { grid-column: 1 / -1; }
+.lembrete-form { display: grid; gap: 14px; }
+.lembrete-treino { display: grid; gap: 12px; }
+.lembrete-quando { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 14px 18px; align-items: end; padding-left: 30px; }
+.lembrete-quando[hidden] { display: none; }
+.aviso-opcao { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.aviso-opcao[hidden] { display: none; }
+.lembrete-form .aviso-opcao input[type=checkbox] { appearance: auto; width: 20px; height: 20px; min-height: 0; padding: 0; margin: 1px 0 0; border: 0; border-radius: 4px; background: none; box-shadow: none; accent-color: var(--accent); flex: none; }
+.aviso-opcao span { display: grid; gap: 2px; }
+.aviso-opcao b { font-size: 15px; font-weight: 600; }
+.aviso-opcao small { font-size: 13px; color: var(--muted); }
 .dias-semana { border: 0; margin: 0; padding: 0; min-width: 0; }
 .dias-semana legend { font-size: 13px; font-weight: 600; color: var(--fg-2); margin-bottom: 6px; padding: 0; }
 .dias-semana { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -677,6 +685,48 @@ button.admin-who:hover b { color: var(--accent); }
 .dias-semana input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lembrete-acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 560px) {
-  .lembrete-form { grid-template-columns: 1fr; }
+  .lembrete-quando { grid-template-columns: 1fr; padding-left: 0; }
   .dias-semana span { width: 36px; height: 36px; }
 }
+
+/* ---------- Sequência de dias treinados ---------- */
+.sequencia-card { display: grid; gap: 10px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+.sequencia-topo { display: flex; align-items: center; gap: 12px; }
+.sequencia-fogo { font-size: 34px; line-height: 1; }
+.sequencia-fogo.apagado { filter: grayscale(1); opacity: .45; }
+.sequencia-numeros { display: grid; gap: 2px; }
+.sequencia-numeros b { font: 800 22px/1.2 var(--f-display); letter-spacing: -.02em; }
+.sequencia-numeros small { font-size: 13px; color: var(--muted); }
+.sequencia-texto { margin: 0; font-size: 14px; color: var(--fg-2); }
+.sequencia-meta { height: 8px; border-radius: 99px; background: var(--sunk); overflow: hidden; }
+.sequencia-meta i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #f59e0b, #ef4444); }
+.sequencia-dias { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; }
+.sequencia-dia { display: grid; justify-items: center; gap: 3px; }
+.sequencia-dia i { width: 100%; max-width: 26px; aspect-ratio: 1; border-radius: 6px; background: var(--sunk); border: 1px solid var(--line); }
+.sequencia-dia.feito i { background: #f59e0b; border-color: #f59e0b; }
+.sequencia-dia.hoje i { outline: 2px solid var(--accent); outline-offset: 1px; }
+.sequencia-dia small { font-size: 10px; color: var(--muted); }
+.streak-tag { font-size: 12px; font-weight: 600; color: #b45309; white-space: nowrap; }
+.detail-treino { margin: 0; color: var(--fg-2); }
+
+/* ---------- Admin: engajamento e gráficos ---------- */
+.admin-graficos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 16px; }
+.admin-grafico { gap: 12px; }
+.admin-grafico-cab { display: grid; gap: 2px; }
+.admin-grafico-cab b { font: 800 22px/1.2 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.admin-grafico-cab small { font-size: 12px; color: var(--muted); }
+.admin-barras { display: flex; align-items: stretch; gap: 6px; height: 140px; border-bottom: 1px solid var(--line-strong); padding-bottom: 0; }
+.admin-barras.diario { gap: 2px; }
+.admin-barra { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; outline: none; }
+.admin-barra i { display: block; width: 100%; max-width: 36px; margin: 0 auto; border-radius: 4px 4px 0 0; background: var(--accent); }
+.admin-barra small { position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 11px; color: var(--muted); white-space: nowrap; }
+.admin-barra:hover i, .admin-barra:focus-visible i { filter: brightness(1.15); }
+.admin-barra:hover::after, .admin-barra:focus-visible::after { content: attr(data-dica); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: 2; width: max-content; max-width: 220px; padding: 6px 8px; border-radius: 6px; background: var(--fg); color: var(--surface); font-size: 12px; line-height: 1.3; box-shadow: var(--shadow); pointer-events: none; }
+.admin-barras .admin-barra:first-child:hover::after, .admin-barras .admin-barra:first-child:focus-visible::after { left: 0; transform: none; }
+.admin-barras .admin-barra:last-child:hover::after, .admin-barras .admin-barra:last-child:focus-visible::after { left: auto; right: 0; transform: none; }
+.admin-grafico .admin-barras { margin-bottom: 18px; }
+.admin-listas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.admin-lista-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.admin-lista-item:first-child { border-top: 0; }
+@media (max-width: 1100px) { .admin-graficos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .admin-graficos > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 720px) { .admin-graficos, .admin-listas { grid-template-columns: minmax(0, 1fr); } .admin-graficos > :last-child { grid-column: auto; } }

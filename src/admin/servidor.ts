@@ -2,7 +2,7 @@
 // quem chamou está na tabela "admins" (supabase/migracoes/2026-12-04-admin.sql).
 
 import { supabase } from '../supabase';
-import type { Cobranca, ContaAdmin } from './metricas';
+import type { Cobranca, ContaAdmin, DiaDeUso } from './metricas';
 
 interface LinhaConta {
   id: string;
@@ -15,6 +15,11 @@ interface LinhaConta {
   praticas_7d: number;
   dias_treino_7d: number;
   ultima_atividade: string | null;
+  // Colunas novas (migração 2026-12-11); antes dela vêm vazias.
+  dias_treino_30d?: number;
+  sequencia?: number;
+  notificacoes?: boolean;
+  aparelhos?: number;
 }
 interface LinhaCobranca {
   id: string;
@@ -33,8 +38,13 @@ export async function souAdmin(): Promise<boolean> {
   return !error && sim === true;
 }
 
-export async function carregarPainel(): Promise<{ contas: ContaAdmin[]; convites: Map<string, number>; cobrancas: Cobranca[] }> {
-  const [contas, convites, cobrancas] = await Promise.all([supabase.rpc('admin_contas'), supabase.rpc('admin_convites'), supabase.rpc('admin_cobrancas')]);
+export async function carregarPainel(): Promise<{ contas: ContaAdmin[]; convites: Map<string, number>; cobrancas: Cobranca[]; atividade: DiaDeUso[] }> {
+  const [contas, convites, cobrancas, atividade] = await Promise.all([
+    supabase.rpc('admin_contas'),
+    supabase.rpc('admin_convites'),
+    supabase.rpc('admin_cobrancas'),
+    supabase.rpc('admin_atividade'),
+  ]);
   for (const r of [contas, convites, cobrancas]) if (r.error) throw new Error(r.error.message.includes('restrito') ? 'Acesso restrito ao administrador.' : 'Não consegui carregar o painel. Verifique a internet.');
   return {
     contas: (contas.data as LinhaConta[]).map((l) => ({
@@ -48,9 +58,15 @@ export async function carregarPainel(): Promise<{ contas: ContaAdmin[]; convites
       praticas7d: l.praticas_7d,
       diasTreino7d: l.dias_treino_7d,
       ultimaAtividade: data(l.ultima_atividade),
+      diasTreino30d: l.dias_treino_30d ?? 0,
+      sequencia: l.sequencia ?? 0,
+      notificacoes: l.notificacoes ?? false,
+      aparelhos: l.aparelhos ?? 0,
     })),
     convites: new Map((convites.data as { professor_id: string; total: number }[]).map((c) => [c.professor_id, c.total])),
     cobrancas: (cobrancas.data as LinhaCobranca[]).map(cobranca),
+    // Sem a migração de métricas, o gráfico de uso diário só fica vazio.
+    atividade: atividade.error ? [] : (atividade.data as DiaDeUso[]),
   };
 }
 

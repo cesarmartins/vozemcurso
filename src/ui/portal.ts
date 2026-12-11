@@ -3,6 +3,7 @@ import { RETORNO_EMAIL } from '../supabase';
 import { souAdmin } from '../admin/servidor';
 import { iniciarAdmin } from './admin';
 import { iniciarLembrete } from './lembrete';
+import { treinosDaTurma, type TreinoDoAluno } from '../treino/turma';
 import { mesDe, nomeMes, pagamentoDoMes, situacao, somarMeses, TEXTO_SITUACAO, vencimento, type Situacao } from '../pagamentos/mensalidade';
 import { contarExercicios } from '../exercicios/biblioteca';
 import { carregarResultados, totalPraticas } from '../exercicios/resultados';
@@ -95,6 +96,8 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
   let telaAtual: Tela | null = null;
   /** E-mail do aluno com a ficha aberta no painel. */
   let fichaAberta: string | null = null;
+  /** Sequência de treino de cada aluno da turma (aluno_id → resumo). */
+  let treinos = new Map<string, TreinoDoAluno>();
   /** Aviso para mostrar na ficha depois de redesenhá-la (ex.: "Ficha salva."). */
   let avisoFichaDepois = '';
 
@@ -184,7 +187,13 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
 
   formCriar.addEventListener('change', atualizarCampoCodigo);
   window.addEventListener('hashchange', () => {
-    if (!conta) lerEndereco();
+    if (!conta) return lerEndereco();
+    // Com o app aberto (ex.: tocou numa notificação): vai para a tela pedida.
+    const pedida = telaDoEndereco();
+    if (pedida) {
+      history.replaceState(null, '', location.pathname);
+      irPara(pedida);
+    }
   });
 
   formEntrar.addEventListener('submit', (evento) => {
@@ -264,6 +273,8 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     el('studentDetail').hidden = true;
     formEntrar.reset();
     formCriar.reset();
+    // Tela pedida no endereço (ex.: notificação que abre /app/#biblioteca).
+    const pedida = telaDoEndereco();
     // Tira o código e o #criar do endereço, para não reaparecer ao sair.
     history.replaceState(null, '', location.pathname);
     mostrarUsuario();
@@ -273,7 +284,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     telaLogin.hidden = true;
     app.hidden = false;
     mostrarAdmin(false);
-    void lembrete.carregar(nova.id);
+    void lembrete.carregar(nova);
     const quem = conta;
     void souAdmin().then((sim) => {
       if (conta === quem) mostrarAdmin(sim);
@@ -281,11 +292,17 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     publicarContexto();
     if (conta.tipo === 'professor') {
       el('classCode').textContent = conta.codigoTurma ?? '—';
-      irPara('painel');
+      irPara(pedida ?? 'painel');
     } else {
       void carregarPerfil();
-      irPara('treino');
+      irPara(pedida ?? 'treino');
     }
+  }
+
+  /** "#biblioteca" → 'biblioteca' (só telas do app; #entrar, #criar-conta etc. ficam de fora). */
+  function telaDoEndereco(): Tela | null {
+    const hash = location.hash.slice(1) as Tela;
+    return views.has(hash) ? hash : null;
   }
 
   async function sair() {
@@ -309,6 +326,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     let turma: Turma;
     try {
       turma = await servidor.turma(prof.id);
+      treinos = await treinosDaTurma(turma.alunos.map((a) => a.id)).catch(() => new Map());
     } catch (erro) {
       status(avisoTurma, mensagem(erro), 'erro');
       return;
@@ -360,6 +378,12 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
       etiqueta.title = ativo ? 'Já tem conta e está na turma' : 'Convidado: ainda não criou a conta';
       celEmail.append(criar('span', 'mail-text', email), etiqueta);
       const celAulas = criar('span', 'classes', resumoAulas(turma.aulas.filter((a) => a.alunoEmail === email)));
+      const treino = treinos.get(turma.alunos.find((a) => a.email === email)?.id ?? '');
+      if (treino?.sequencia) {
+        const fogo = criar('span', 'streak-tag', `🔥 ${treino.sequencia}`);
+        fogo.title = treino.sequencia === 1 ? '1 dia seguido de treino' : `${treino.sequencia} dias seguidos de treino`;
+        celAulas.append(' ', fogo);
+      }
       const mesAtual = mesDe(new Date());
       const pagoAgora = !!pagamentoDoMes(turma.pagamentos, email, mesAtual);
       const sit = situacao(turma.fichas.find((f) => f.alunoEmail === email)?.diaPagamento ?? null, pagoAgora, mesAtual, new Date());
@@ -434,6 +458,26 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     const perfil = contaAluno && (contaAluno.voz || contaAluno.objetivo) ? criar('p', 'muted small') : null;
     if (perfil && contaAluno) perfil.textContent = [contaAluno.voz && `Voz: ${contaAluno.voz}`, contaAluno.objetivo && `Objetivo: ${contaAluno.objetivo}`].filter(Boolean).join(' · ');
 
+    // Como anda o treino em casa (só quem já tem conta).
+    let treinoTexto: HTMLElement | null = null;
+    if (contaAluno) {
+      const t = treinos.get(contaAluno.id);
+      treinoTexto = criar('p', 'small detail-treino');
+      if (!t) treinoTexto.textContent = 'Treino em casa: ainda não concluiu nenhuma rotina.';
+      else {
+        const [a, m, d] = (t.ultimo ?? '').split('-').map(Number);
+        const ultimo = t.ultimo ? new Date(a, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : '';
+        treinoTexto.textContent = [
+          t.sequencia ? `🔥 ${t.sequencia} ${t.sequencia === 1 ? 'dia seguido' : 'dias seguidos'}` : 'Sem sequência no momento',
+          `recorde ${t.recorde} ${t.recorde === 1 ? 'dia' : 'dias'}`,
+          `${t.naSemana}/7 na semana`,
+          ultimo && `último treino ${ultimo}`,
+        ]
+          .filter(Boolean)
+          .join(' · ');
+      }
+    }
+
     const form = criar('form', 'form-grid');
     form.innerHTML = `
       <div class="field"><label for="detailPhone">WhatsApp</label><input id="detailPhone" name="phone" type="tel" maxlength="30" placeholder="(11) 90000-0000"></div>
@@ -475,7 +519,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     for (const a of doAluno) aulas.append(linhaAula(a, { aoEditar: () => agenda.abrirForm({ aula: a }) }));
     if (!doAluno.length) aulas.append(criar('p', 'muted small', 'Nenhum horário marcado.'));
 
-    painel.append(cab, ...(perfil ? [perfil] : []), form, ...desenharMensalidade(turma, prof, email, ficha?.diaPagamento ?? null, (contaAluno ?? convite)!.criadoEm), sub, aulas);
+    painel.append(cab, ...(perfil ? [perfil] : []), ...(treinoTexto ? [treinoTexto] : []), form, ...desenharMensalidade(turma, prof, email, ficha?.diaPagamento ?? null, (contaAluno ?? convite)!.criadoEm), sub, aulas);
   }
 
   /** Mensalidade na ficha: o mês atual e os anteriores, cada um com "Marcar como pago" / "Desfazer". */
@@ -628,7 +672,11 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     const mudouTurma = nova.professorId !== conta?.professorId;
     conta = nova;
     mostrarUsuario();
-    if (mudouTurma) publicarContexto();
+    if (mudouTurma) {
+      publicarContexto();
+      // Entrou ou saiu de uma turma: mudam as opções de notificação (exercício novo, mensalidade).
+      void lembrete.carregar(nova);
+    }
     void carregarPerfil();
   }
 

@@ -4,7 +4,7 @@ import { listarExercicios } from '../exercicios/biblioteca';
 import { CATEGORIAS } from '../exercicios/catalogo';
 import { duracaoDe, EXERCICIOS_PADRAO, idPratica, type ExercicioPadrao, type ExercicioVocalise } from '../treino/padroes';
 import { carregarProgresso, concluirDia, lerProgresso, marcar, reiniciarDia } from '../treino/progresso';
-import { dataLocal, duracaoPasso, montarRotina, naSemana, NOMES_BLOCO, sequencia, type ExercicioEnviado, type Passo } from '../treino/rotina';
+import { dataLocal, duracaoPasso, metaAlcancada, METAS_SEQUENCIA, montarRotina, naSemana, NOMES_BLOCO, proximaMeta, recorde, sequencia, ultimosDias, type ExercicioEnviado, type Passo } from '../treino/rotina';
 import { gerarVocalise, notasDoVocalise, tonicaPara } from '../treino/vocalise';
 import type { ContextoBiblioteca, ExercicioParaPraticar } from './biblioteca';
 
@@ -65,6 +65,7 @@ function avisarFim() {
 export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
   const lista = el('treinoLista');
   const stats = el('treinoStats');
+  const cartaoSequencia = el('sequenciaCard');
   const player = el('treinoPlayer');
   const botaoComecar = el<HTMLButtonElement>('treinoComecar');
   const padroes = el('padroesLista');
@@ -150,11 +151,14 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
     barra.append(cheio);
     stats.append(barra);
 
+    desenharSequencia(progresso.concluidos, seq, concluido, professor);
+
     lista.replaceChildren();
     if (concluido) {
       const festa = criar('div', 'treino-fim');
+      const meta = metaAlcancada(seq);
       festa.append(
-        criar('b', undefined, 'Treino de hoje concluído! 🎉'),
+        criar('b', undefined, meta ? `Meta alcançada: ${meta} dias seguidos! 🏅` : 'Treino de hoje concluído! 🎉'),
         criar('span', undefined, seq > 1 ? `São ${seq} dias seguidos. Continue amanhã para manter a sequência.` : 'Primeiro dia da sequência. Volte amanhã para continuar.'),
       );
       lista.append(festa);
@@ -185,6 +189,47 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
       blocoProf.append(aviso);
       lista.insertBefore(blocoProf, lista.querySelector('[data-bloco="final"]'));
     }
+  }
+
+  /** Cartão da sequência: dias seguidos, recorde, próxima meta e os últimos 14 dias. */
+  function desenharSequencia(concluidos: string[], seq: number, concluido: boolean, professor: boolean) {
+    cartaoSequencia.hidden = professor;
+    if (professor) return;
+    const melhor = recorde(concluidos);
+    const meta = proximaMeta(seq);
+    cartaoSequencia.replaceChildren();
+
+    const topo = criar('div', 'sequencia-topo');
+    const fogo = criar('span', seq ? 'sequencia-fogo' : 'sequencia-fogo apagado', '🔥');
+    fogo.setAttribute('aria-hidden', 'true');
+    const numeros = criar('div', 'sequencia-numeros');
+    numeros.append(criar('b', undefined, !seq ? 'Nenhum dia seguido' : seq === 1 ? '1 dia seguido' : `${seq} dias seguidos`), criar('small', undefined, melhor > seq ? `Seu recorde: ${melhor} dias` : seq ? 'Este é o seu recorde!' : 'Comece hoje a sua sequência'));
+    topo.append(fogo, numeros);
+
+    const texto = !concluido && seq
+      ? 'Treine hoje para não perder a sequência.'
+      : meta
+        ? `Faltam ${meta - seq} ${meta - seq === 1 ? 'dia' : 'dias'} para a meta de ${meta} dias.`
+        : 'Você passou de todas as metas. Que disciplina!';
+    const anterior = [0, ...METAS_SEQUENCIA].filter((m) => m <= seq).pop() ?? 0;
+    const barra = criar('div', 'sequencia-meta');
+    const cheio = criar('i');
+    cheio.style.width = `${meta ? Math.min(100, ((seq - anterior) / (meta - anterior)) * 100) : 100}%`;
+    barra.append(cheio);
+    barra.setAttribute('role', 'img');
+    barra.setAttribute('aria-label', texto);
+
+    const faixa = criar('div', 'sequencia-dias');
+    const hojeStr = hoje();
+    for (const d of ultimosDias(concluidos, hojeStr, 14)) {
+      const [a, m, dd] = d.dia.split('-').map(Number);
+      const data = new Date(a, m - 1, dd);
+      const item = criar('span', `sequencia-dia${d.treinou ? ' feito' : ''}${d.dia === hojeStr ? ' hoje' : ''}`);
+      item.title = `${data.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}: ${d.treinou ? 'treinou' : 'sem treino'}`;
+      item.append(criar('i'), criar('small', undefined, 'DSTQQSS'[data.getDay()]));
+      faixa.append(item);
+    }
+    cartaoSequencia.append(topo, criar('p', 'sequencia-texto', texto), barra, faixa);
   }
 
   function linhaPasso(p: Passo, i: number, estado?: string): HTMLElement {

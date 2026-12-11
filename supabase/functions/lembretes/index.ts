@@ -1,5 +1,7 @@
-// Edge Function "lembretes": manda as notificações de lembrete de treino.
-// Chamada a cada 15 minutos pelo agendador do banco (pg_cron), com o cabeçalho x-cron-secret.
+// Edge Function "lembretes": manda as notificações do Voz em Curso.
+//   * lembrete de treino (horário escolhido pelo aluno, só se ainda não treinou no dia);
+//   * avisos da fila "avisos": exercício novo do professor e mensalidade (aluno e professor).
+// Chamada a cada 5 minutos pelo agendador do banco (pg_cron), com o cabeçalho x-cron-secret.
 // Teste manual: POST com {"teste": "email@da.conta"} manda uma notificação para os aparelhos dessa conta.
 //
 // Segredos (Supabase → Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, CRON_SECRET.
@@ -8,13 +10,31 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import webpush from 'npm:web-push@3.6.7';
 
-interface Destino {
-  conta_id: string;
-  nome: string;
-  feitos?: number;
+interface Aparelho {
   endpoint: string;
   p256dh: string;
   auth: string;
+}
+
+interface Destino extends Aparelho {
+  conta_id: string;
+  nome: string;
+  feitos?: number;
+  sequencia?: number;
+}
+
+interface Aviso extends Aparelho {
+  tipo: 'exercicio' | 'mensalidade-aluno' | 'mensalidade-professor';
+  titulo: string;
+  corpo: string;
+  url: string;
+}
+
+interface Mensagem {
+  titulo: string;
+  corpo: string;
+  url: string;
+  tag: string;
 }
 
 const FRASES = [
@@ -30,6 +50,9 @@ function mensagem(d: Destino, hoje: Date) {
   if (d.feitos && d.feitos > 0) {
     return { titulo: `Falta pouco, ${nome}!`, corpo: 'Você já começou o treino de hoje. Que tal terminar a rotina? 🔥' };
   }
+  if (d.sequencia && d.sequencia >= 2) {
+    return { titulo: nome ? `${nome}, não perca a sequência!` : 'Não perca a sequência!', corpo: `São ${d.sequencia} dias seguidos de treino. Bora fazer o de hoje? 🔥` };
+  }
   const frase = FRASES[(hoje.getUTCDate() + d.conta_id.charCodeAt(0)) % FRASES.length];
   return { titulo: nome ? `${nome}, hora do treino!` : 'Hora do treino!', corpo: frase };
 }
@@ -43,19 +66,34 @@ Deno.serve(async (req) => {
 
   const corpo = await req.json().catch(() => ({}));
   const teste = typeof corpo?.teste === 'string' ? corpo.teste : '';
-  const { data, error } = teste ? await sb.rpc('aparelhos_da_conta', { p_email: teste }) : await sb.rpc('lembretes_a_enviar');
-  if (error) return Response.json({ erro: error.message }, { status: 500 });
 
-  const hoje = new Date();
+  // O que mandar agora: [aparelho, mensagem].
+  const envios: [Aparelho & { conta_id?: string }, Mensagem][] = [];
+  if (teste) {
+    const { data, error } = await sb.rpc('aparelhos_da_conta', { p_email: teste });
+    if (error) return Response.json({ erro: error.message }, { status: 500 });
+    for (const d of (data ?? []) as Destino[]) {
+      envios.push([d, { titulo: 'Teste do Voz em Curso', corpo: 'As notificações estão funcionando neste aparelho. 🎉', url: '/app/', tag: 'teste' }]);
+    }
+  } else {
+    const [lembretes, avisos] = await Promise.all([sb.rpc('lembretes_a_enviar'), sb.rpc('avisos_a_enviar')]);
+    if (lembretes.error) return Response.json({ erro: lembretes.error.message }, { status: 500 });
+    const hoje = new Date();
+    for (const d of (lembretes.data ?? []) as Destino[]) envios.push([d, { ...mensagem(d, hoje), url: '/app/#treino', tag: 'lembrete-treino' }]);
+    // Se a fila de avisos falhar (ex.: migração ainda não rodada), o lembrete de treino continua saindo.
+    for (const a of (avisos.data ?? []) as Aviso[]) {
+      envios.push([a, { titulo: a.titulo, corpo: a.corpo, url: a.url || '/app/', tag: a.tipo === 'exercicio' ? 'exercicio-novo' : 'mensalidade' }]);
+    }
+  }
+
   let enviados = 0;
   let removidos = 0;
   const falhas: string[] = [];
-  for (const d of (data ?? []) as Destino[]) {
-    const m = teste ? { titulo: 'Teste do Voz em Curso', corpo: 'As notificações estão funcionando neste aparelho. 🎉' } : mensagem(d, hoje);
+  for (const [d, m] of envios) {
     try {
       await webpush.sendNotification(
         { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
-        JSON.stringify({ ...m, url: '/app/', tag: 'lembrete-treino' }),
+        JSON.stringify(m),
         { TTL: 3 * 3600, urgency: 'normal' },
       );
       enviados++;

@@ -104,3 +104,41 @@ export function diaMenos(data: string, dias: number): string {
   const [a, m, d] = data.split('-').map(Number);
   return dataLocal(new Date(a, m - 1, d - dias));
 }
+
+// ---------- Sequência (dias seguidos) ----------
+
+/** Metas da sequência, em dias seguidos. */
+export const METAS_SEQUENCIA = [3, 7, 14, 30, 60, 100, 180, 365];
+
+/** A maior sequência de dias seguidos de toda a história. */
+export function recorde(concluidos: string[]): number {
+  const dias = [...new Set(concluidos)].sort();
+  let melhor = 0;
+  let atual = 0;
+  let anterior = '';
+  for (const dia of dias) {
+    atual = anterior && diaMenos(dia, 1) === anterior ? atual + 1 : 1;
+    melhor = Math.max(melhor, atual);
+    anterior = dia;
+  }
+  return melhor;
+}
+
+/** A próxima meta acima da sequência atual (ou null, se já passou de todas). */
+export function proximaMeta(seq: number): number | null {
+  return METAS_SEQUENCIA.find((m) => m > seq) ?? null;
+}
+
+/** A meta que acabou de ser alcançada (a sequência é exatamente uma meta), ou null. */
+export function metaAlcancada(seq: number): number | null {
+  return METAS_SEQUENCIA.includes(seq) ? seq : null;
+}
+
+/** Os últimos n dias (do mais antigo até hoje), dizendo se teve treino em cada um. */
+export function ultimosDias(concluidos: string[], hoje: string, n: number): { dia: string; treinou: boolean }[] {
+  const dias = new Set(concluidos);
+  return Array.from({ length: n }, (_, i) => {
+    const dia = diaMenos(hoje, n - 1 - i);
+    return { dia, treinou: dias.has(dia) };
+  });
+}

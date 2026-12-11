@@ -248,19 +248,27 @@
         <button class="btn primary sm" type="button" data-instalar>Instalar</button>
       </div>
       <div class="treino-stats" id="treinoStats"></div>
+      <section class="sequencia-card" id="sequenciaCard" aria-label="Sequência de dias treinados" hidden></section>
       <section class="panel treino-player" id="treinoPlayer" hidden aria-live="polite"></section>
       <div class="treino-lista" id="treinoLista"></div>
       <section class="panel lembrete-painel" id="lembretePainel" aria-labelledby="lembreteTitulo">
-        <div class="panel-head"><div><h2 id="lembreteTitulo">🔔 Lembrete de treino</h2><p id="lembreteResumo">Receba um aviso no celular no horário em que você quer treinar.</p></div></div>
+        <div class="panel-head"><div><h2 id="lembreteTitulo">🔔 Notificações</h2><p id="lembreteResumo">Receba um aviso no celular no horário em que você quer treinar.</p></div></div>
         <form id="lembreteForm" class="lembrete-form" novalidate>
-          <div class="field"><label for="lembreteHora">Horário</label><input id="lembreteHora" name="hora" type="time" value="19:00" required></div>
-          <fieldset class="dias-semana"><legend>Dias</legend><label title="Domingo"><input type="checkbox" name="dia" value="0" aria-label="Domingo"><span>D</span></label><label title="Segunda"><input type="checkbox" name="dia" value="1" aria-label="Segunda"><span>S</span></label><label title="Terça"><input type="checkbox" name="dia" value="2" aria-label="Terça"><span>T</span></label><label title="Quarta"><input type="checkbox" name="dia" value="3" aria-label="Quarta"><span>Q</span></label><label title="Quinta"><input type="checkbox" name="dia" value="4" aria-label="Quinta"><span>Q</span></label><label title="Sexta"><input type="checkbox" name="dia" value="5" aria-label="Sexta"><span>S</span></label><label title="Sábado"><input type="checkbox" name="dia" value="6" aria-label="Sábado"><span>S</span></label></fieldset>
+          <div class="lembrete-treino" id="lembreteTreino">
+            <label class="aviso-opcao"><input type="checkbox" id="lembreteLigado" checked><span><b>Lembrete de treino</b><small>Só avisamos se você ainda não tiver treinado no dia.</small></span></label>
+            <div class="lembrete-quando" id="lembreteQuando">
+              <div class="field"><label for="lembreteHora">Horário</label><input id="lembreteHora" name="hora" type="time" value="19:00" required></div>
+              <fieldset class="dias-semana"><legend>Dias</legend><label title="Domingo"><input type="checkbox" name="dia" value="0" aria-label="Domingo"><span>D</span></label><label title="Segunda"><input type="checkbox" name="dia" value="1" aria-label="Segunda"><span>S</span></label><label title="Terça"><input type="checkbox" name="dia" value="2" aria-label="Terça"><span>T</span></label><label title="Quarta"><input type="checkbox" name="dia" value="3" aria-label="Quarta"><span>Q</span></label><label title="Quinta"><input type="checkbox" name="dia" value="4" aria-label="Quinta"><span>Q</span></label><label title="Sexta"><input type="checkbox" name="dia" value="5" aria-label="Sexta"><span>S</span></label><label title="Sábado"><input type="checkbox" name="dia" value="6" aria-label="Sábado"><span>S</span></label></fieldset>
+            </div>
+          </div>
+          <label class="aviso-opcao" id="opcaoExercicios"><input type="checkbox" id="avisarExercicios" checked><span><b>Exercício novo do professor</b><small>Quando o professor mandar um exercício para você.</small></span></label>
+          <label class="aviso-opcao" id="opcaoMensalidade"><input type="checkbox" id="avisarMensalidade" checked><span><b id="mensalidadeTitulo">Mensalidade perto do vencimento</b><small id="mensalidadeTexto">2 dias antes e no dia, se ainda não estiver marcada como paga.</small></span></label>
           <p class="form-status" id="lembreteStatus" role="status"></p>
           <div class="lembrete-acoes">
-            <button class="btn primary sm" type="submit" id="lembreteSalvar">Ativar lembrete</button>
+            <button class="btn primary sm" type="submit" id="lembreteSalvar">Ativar notificações</button>
             <button class="btn secondary sm" type="button" id="lembreteInstalar" data-instalar data-instalar-manual hidden>Instalar o app</button>
             <button class="btn ghost sm" type="button" id="lembreteTeste" hidden>Testar notificação</button>
-            <button class="btn ghost sm" type="button" id="lembreteDesligar" hidden>Desativar</button>
+            <button class="btn ghost sm" type="button" id="lembreteDesligar" hidden>Desligar tudo</button>
           </div>
         </form>
       </section>
@@ -349,6 +357,15 @@
       </header>
       <p class="form-status" id="adminAviso" role="status"></p>
       <div class="kpis admin-kpis" id="adminKpis"></div>
+      <section class="panel">
+        <div class="panel-head"><div><h2>Uso e engajamento</h2><p>Quem está usando o Voz em Curso de verdade. "Acessou" conta login, prática ou treino.</p></div></div>
+        <div class="kpis admin-kpis admin-uso" id="adminUso"></div>
+      </section>
+      <div class="admin-graficos" id="adminGraficos"></div>
+      <div class="admin-listas">
+        <section class="panel" aria-labelledby="adminAtencaoTitulo"><div class="panel-head"><div><h2 id="adminAtencaoTitulo">Precisa de atenção</h2><p>Quem paga e sumiu há 14 dias ou mais, e testes grátis que acabam em até 3 dias.</p></div></div><div id="adminAtencao"></div></section>
+        <section class="panel" aria-labelledby="adminDedicadosTitulo"><div class="panel-head"><div><h2 id="adminDedicadosTitulo">Mais dedicados 🔥</h2><p>Alunos com as maiores sequências de treino agora.</p></div></div><div id="adminDedicados"></div></section>
+      </div>
       <section class="panel">
         <div class="panel-head">
           <div><h2>Professores</h2><p>R$ 9,90 por aluno da turma. Clique no nome para ver os alunos.</p></div>

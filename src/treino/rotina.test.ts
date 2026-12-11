@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { padraoPorId } from './padroes';
-import { dataLocal, duracaoPasso, montarRotina, naSemana, ROTINA_PADRAO, sequencia, type ExercicioEnviado } from './rotina';
+import { dataLocal, duracaoPasso, metaAlcancada, montarRotina, naSemana, proximaMeta, recorde, ROTINA_PADRAO, sequencia, ultimosDias, type ExercicioEnviado } from './rotina';
 
 const enviado = (id: string): ExercicioEnviado => ({ id, nome: id, categoria: 'aquecimento', equipamento: '', obterAudio: async () => new Blob() });
 
@@ -36,5 +36,30 @@ describe('rotina', () => {
 
   it('usa a data local, não UTC', () => {
     expect(dataLocal(new Date(2026, 10, 26, 23, 30))).toBe('2026-11-26');
+  });
+
+  it('calcula o recorde de dias seguidos', () => {
+    expect(recorde([])).toBe(0);
+    expect(recorde(['2026-11-01'])).toBe(1);
+    // 30/11 → 01/12 → 02/12 (3 seguidos, com virada de mês), depois um buraco e 2 seguidos.
+    expect(recorde(['2026-12-05', '2026-11-30', '2026-12-01', '2026-12-02', '2026-12-04', '2026-12-01'])).toBe(3);
+  });
+
+  it('acha a próxima meta e a meta alcançada', () => {
+    expect(proximaMeta(0)).toBe(3);
+    expect(proximaMeta(3)).toBe(7);
+    expect(proximaMeta(29)).toBe(30);
+    expect(proximaMeta(400)).toBeNull();
+    expect(metaAlcancada(7)).toBe(7);
+    expect(metaAlcancada(8)).toBeNull();
+  });
+
+  it('lista os últimos dias, do mais antigo até hoje', () => {
+    const dias = ultimosDias(['2026-12-01', '2026-11-29'], '2026-12-01', 3);
+    expect(dias).toEqual([
+      { dia: '2026-11-29', treinou: true },
+      { dia: '2026-11-30', treinou: false },
+      { dia: '2026-12-01', treinou: true },
+    ]);
   });
 });

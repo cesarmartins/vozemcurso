@@ -33,3 +33,11 @@ Resposta: `{"enviados":1,"removidos":0,"falhas":[]}`.
 
 Se a chave privada vazar: gere um par novo (o app usa a pública em `src/lembretes/lembrete.ts`),
 atualize os segredos e publique o app. Os aparelhos precisam ativar o lembrete de novo.
+
+## Avisos (exercício novo e mensalidade) — 2026-12-11
+
+1. Rodar `supabase/migracoes/2026-12-11-notificacoes-e-metricas.sql` no SQL Editor (também muda o agendamento para 5 em 5 minutos).
+2. Atualizar o código da função `lembretes` no editor do Supabase com o `index.ts` novo e clicar em *Deploy*.
+
+A função agora manda, a cada rodada: os lembretes de treino (com a sequência de dias) e os avisos da fila `avisos`
+(exercício novo do professor, mensalidade do aluno e resumo de mensalidades em atraso do professor), entre 8h e 22h.

@@ -10,24 +10,46 @@ export { descreverDias } from './dias';
 export const CHAVE_PUBLICA_PUSH = 'BF3SZ6wXIcZbPZUDFiSMX8pIpytjAXcGn9l5QMbswagiHAT92fYH4w7K33Ai4kq0hUTjNi7mhU80zq6H_wGw2u0';
 
 export interface Lembrete {
+  /** Lembrete de treino ligado. */
   ativo: boolean;
   /** "19:00" */
   hora: string;
   /** 0 = domingo … 6 = sábado */
   dias: number[];
+  /** Avisar quando o professor manda exercício novo (aluno de turma). */
+  exercicios: boolean;
+  /** Aluno: mensalidade perto do vencimento. Professor: alunos com mensalidade vencida. */
+  mensalidade: boolean;
+  /** Já existe configuração salva para a conta. */
+  salvo: boolean;
 }
 
-export const LEMBRETE_PADRAO: Lembrete = { ativo: false, hora: '19:00', dias: [1, 2, 3, 4, 5] };
+export const LEMBRETE_PADRAO: Lembrete = { ativo: false, hora: '19:00', dias: [1, 2, 3, 4, 5], exercicios: true, mensalidade: true, salvo: false };
 
 export async function lerLembrete(contaId: string): Promise<Lembrete> {
-  const { data } = await supabase.from('lembretes').select('ativo, hora, dias').eq('conta_id', contaId).maybeSingle();
+  const { data } = await supabase.from('lembretes').select('*').eq('conta_id', contaId).maybeSingle();
   if (!data) return { ...LEMBRETE_PADRAO };
-  return { ativo: data.ativo, hora: String(data.hora).slice(0, 5), dias: data.dias as number[] };
+  return {
+    ativo: data.ativo,
+    hora: String(data.hora).slice(0, 5),
+    dias: data.dias as number[],
+    // Antes da migração de avisos as colunas não existem: vale o padrão (ligado).
+    exercicios: data.avisar_exercicios ?? true,
+    mensalidade: data.avisar_mensalidade ?? true,
+    salvo: true,
+  };
 }
 
 export async function salvarLembrete(l: Lembrete): Promise<void> {
   const fuso = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
-  const { error } = await supabase.rpc('salvar_lembrete', { p_ativo: l.ativo, p_hora: l.hora, p_dias: l.dias, p_fuso: fuso });
+  const { error } = await supabase.rpc('salvar_lembrete', {
+    p_ativo: l.ativo,
+    p_hora: l.hora,
+    p_dias: l.dias,
+    p_fuso: fuso,
+    p_exercicios: l.exercicios,
+    p_mensalidade: l.mensalidade,
+  });
   if (error) throw new Error(error.code === 'P0001' ? error.message : 'Não consegui salvar o lembrete. Verifique a internet.');
 }
 
@@ -90,4 +112,12 @@ export async function notificacaoDeTeste(): Promise<void> {
     tag: 'lembrete-teste',
     data: { url: '/app/' },
   });
+}
+
+/** Este aparelho já está autorizado e inscrito para receber notificações? */
+export async function aparelhoInscrito(): Promise<boolean> {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator) || !('Notification' in window)) return false;
+  if (Notification.permission !== 'granted') return false;
+  const registro = await navigator.serviceWorker.getRegistration();
+  return !!(await registro?.pushManager.getSubscription());
 }

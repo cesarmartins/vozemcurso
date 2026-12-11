@@ -19,6 +19,14 @@ export interface ContaAdmin {
   /** Dias com treino (rotina) nos últimos 7 dias. */
   diasTreino7d: number;
   ultimaAtividade: number | null;
+  /** Dias com treino (rotina) nos últimos 30 dias. */
+  diasTreino30d: number;
+  /** Dias seguidos com treino concluído (até hoje ou ontem). */
+  sequencia: number;
+  /** Tem alguma notificação ligada e um aparelho inscrito. */
+  notificacoes: boolean;
+  /** Aparelhos (celular/navegador) inscritos para notificação: na prática, quem instalou o app. */
+  aparelhos: number;
 }
 
 export interface Cobranca {
@@ -149,4 +157,89 @@ export function haQuanto(quando: number | null, agora: number): string {
   if (dias < 30) return `há ${dias} dias`;
   const meses = Math.floor(dias / 30);
   return meses === 1 ? 'há 1 mês' : `há ${meses} meses`;
+}
+
+// ---------- Tendências e engajamento ----------
+
+export interface DiaDeUso {
+  /** "2026-12-11" */
+  dia: string;
+  ativos: number;
+  treinos: number;
+  praticas: number;
+}
+
+/** Variação em % de um valor para outro (null quando não dá para comparar). */
+export function variacao(atual: number, anterior: number): number | null {
+  if (!anterior) return null;
+  return Math.round(((atual - anterior) / anterior) * 100);
+}
+
+/** Os últimos n meses até "mes" (do mais antigo ao mais novo). */
+export function mesesAte(mes: string, n: number): string[] {
+  const [a, m] = mes.split('-').map(Number);
+  return Array.from({ length: n }, (_, i) => {
+    const d = new Date(a, m - 1 - (n - 1 - i), 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  });
+}
+
+/** Quanto entrou (mensalidades marcadas como pagas) em cada um dos últimos n meses. */
+export function receitaPorMes(cobrancas: readonly Cobranca[], mes: string, n: number): { mes: string; valor: number }[] {
+  return mesesAte(mes, n).map((m) => ({ mes: m, valor: arredondar(cobrancas.filter((c) => c.mes === m).reduce((s, c) => s + c.valor, 0)) }));
+}
+
+/** Contas criadas em cada um dos últimos n meses (no fuso do aparelho). */
+export function cadastrosPorMes(contas: readonly ContaAdmin[], mes: string, n: number): { mes: string; professores: number; alunos: number }[] {
+  const doMes = (c: ContaAdmin) => {
+    const d = new Date(c.criadoEm);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  };
+  return mesesAte(mes, n).map((m) => {
+    const doM = contas.filter((c) => doMes(c) === m);
+    return { mes: m, professores: doM.filter((c) => c.tipo === 'professor').length, alunos: doM.filter((c) => c.tipo === 'aluno').length };
+  });
+}
+
+export interface Engajamento {
+  acessaramHoje: number;
+  acessaram7d: number;
+  acessaram30d: number;
+  /** Contas com o app (algum aparelho inscrito para notificação). */
+  comApp: number;
+  comNotificacao: number;
+  /** Alunos que treinaram (rotina) em pelo menos 1 dia nos últimos 30 dias. */
+  treinaram30d: number;
+  /** Quem paga e está sumido: passou do teste, cobra algo e ninguém (nem a turma) usa há 14+ dias. */
+  emRisco: LinhaConta[];
+  /** Testes grátis que acabam nos próximos 3 dias. */
+  testesAcabando: LinhaConta[];
+  /** Alunos com as maiores sequências de treino agora. */
+  maisDedicados: ContaAdmin[];
+}
+
+export const DIAS_SEM_USO_RISCO = 14;
+
+export function engajamento(contas: readonly ContaAdmin[], linhas: readonly LinhaConta[], agora: number): Engajamento {
+  const visto = (c: ContaAdmin) => c.ultimaAtividade ?? c.ultimoAcesso;
+  const desde = (dias: number) => contas.filter((c) => (visto(c) ?? 0) > agora - dias * DIA).length;
+  const inicioHoje = new Date(agora);
+  inicioHoje.setHours(0, 0, 0, 0);
+  const ultimoUso = (l: LinhaConta) => Math.max(0, ...[l.conta, ...l.alunos].map((c) => visto(c) ?? 0));
+  return {
+    acessaramHoje: contas.filter((c) => (visto(c) ?? 0) >= inicioHoje.getTime()).length,
+    acessaram7d: desde(7),
+    acessaram30d: desde(30),
+    comApp: contas.filter((c) => c.aparelhos > 0).length,
+    comNotificacao: contas.filter((c) => c.notificacoes).length,
+    treinaram30d: contas.filter((c) => c.tipo === 'aluno' && c.diasTreino30d > 0).length,
+    emRisco: linhas
+      .filter((l) => l.valor > 0 && agora >= l.fimDoTeste && ultimoUso(l) < agora - DIAS_SEM_USO_RISCO * DIA)
+      .sort((a, b) => ultimoUso(a) - ultimoUso(b)),
+    testesAcabando: linhas.filter((l) => l.fimDoTeste > agora && l.fimDoTeste - agora <= 3 * DIA).sort((a, b) => a.fimDoTeste - b.fimDoTeste),
+    maisDedicados: contas
+      .filter((c) => c.tipo === 'aluno' && c.sequencia > 0)
+      .sort((a, b) => b.sequencia - a.sequencia || a.nome.localeCompare(b.nome))
+      .slice(0, 5),
+  };
 }

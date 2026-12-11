@@ -105,7 +105,10 @@ self.addEventListener('notificationclick', (evento) => {
   evento.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((janelas) => {
       for (const j of janelas) {
-        if (j.url.startsWith(self.location.origin + '/app/') && 'focus' in j) return j.focus();
+        if (j.url.startsWith(self.location.origin + '/app/') && 'focus' in j) {
+          // App já aberto: traz para a frente e vai para a tela do aviso (só muda o #, não recarrega).
+          return j.focus().then((f) => (f && 'navigate' in f && destino !== f.url ? f.navigate(destino) : f));
+        }
       }
       return self.clients.openWindow(destino);
     }),
