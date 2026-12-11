@@ -2,6 +2,7 @@ import { abrirLinkDoEmail, ConfirmeEmail, definirNovaSenha, ErroConta, pedirNova
 import { RETORNO_EMAIL } from '../supabase';
 import { souAdmin } from '../admin/servidor';
 import { iniciarAdmin } from './admin';
+import { iniciarLembrete } from './lembrete';
 import { mesDe, nomeMes, pagamentoDoMes, situacao, somarMeses, TEXTO_SITUACAO, vencimento, type Situacao } from '../pagamentos/mensalidade';
 import { contarExercicios } from '../exercicios/biblioteca';
 import { carregarResultados, totalPraticas } from '../exercicios/resultados';
@@ -100,6 +101,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
   /** A conta logada é administradora do Voz em Curso (o banco confere de novo em cada consulta). */
   let ehAdmin = false;
   const painelAdmin = iniciarAdmin();
+  const lembrete = iniciarLembrete();
   function mostrarAdmin(sim: boolean) {
     ehAdmin = sim;
     document.querySelectorAll<HTMLElement>('[data-admin]').forEach((n) => (n.hidden = !sim));
@@ -271,6 +273,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     telaLogin.hidden = true;
     app.hidden = false;
     mostrarAdmin(false);
+    void lembrete.carregar(nova.id);
     const quem = conta;
     void souAdmin().then((sim) => {
       if (conta === quem) mostrarAdmin(sim);
@@ -290,6 +293,7 @@ export function iniciarPortal(opcoes: OpcoesPortal): ControlePortal {
     telaAtual = null;
     conta = null;
     mostrarAdmin(false);
+    lembrete.limpar();
     await servidor.sair();
     app.hidden = true;
     telaLogin.hidden = false;

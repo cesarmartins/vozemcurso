@@ -18,3 +18,5 @@ dist
 # Cloudflare (cache local do wrangler)
 .wrangler
 contas-teste.md
+segredos-lembrete.env
+segredos-*

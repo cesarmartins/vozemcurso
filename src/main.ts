@@ -13,6 +13,7 @@ import type { ExercicioParaPraticar } from './ui/biblioteca';
 import { desenharVolume, GraficoMelodia, Tela } from './ui/graficos';
 import { el, mostrarExtensao, PainelAfinador, PainelVolume } from './ui/paineis';
 import { lerCores } from './ui/tema';
+import { iniciarInstalacao } from './pwa/instalar';
 
 const ajustes: Ajustes = { a4: 440, limiarDb: -50 };
 let alvo: number | null = 60;
@@ -319,6 +320,8 @@ const biblioteca = iniciarBiblioteca({
   irParaBiblioteca: () => portal.irPara('biblioteca'),
   aoMudarRotina: () => treino.atualizar(),
 });
+iniciarInstalacao();
+
 const portal = iniciarPortal({
   aoMudarContexto: (contexto) => {
     biblioteca.definirContexto(contexto);

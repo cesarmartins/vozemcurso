@@ -1,5 +1,8 @@
 import '../style.css';
 import './site.css';
+import { iniciarInstalacao } from '../pwa/instalar';
+
+iniciarInstalacao();
 
 // Menu do celular.
 const botao = document.querySelector<HTMLButtonElement>('.menu-btn');
