@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- Reel 2 "Conheça o Voz em Curso" (1080×1920, 17 s, sem áudio: escolha a música no próprio app).
+     Primeiro post do TikTok; serve também para Reels e Shorts. O quadro do instante t é desenhado por window.quadro(t).
+     Gerar: node scripts/imagens/redes/gravar-video.mjs scripts/imagens/redes/reel-conheca.html redes-sociais/videos/reel-2-conheca.mp4 -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+  *{box-sizing:border-box}
+  body{background:radial-gradient(900px 900px at 70% 30%,#12322F 0%,transparent 62%),#0B1217;color:#C5D0D8;font-family:Inter,sans-serif;position:relative}
+  .cena{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 90px;opacity:0}
+  h1{margin:0;font:800 108px/1.05 Manrope,sans-serif;letter-spacing:-.04em;color:#F4F8FA}
+  h1 span{color:#4FD3C6}
+  h2{margin:0 0 56px;font:800 72px/1.1 Manrope,sans-serif;letter-spacing:-.03em;color:#F4F8FA}
+  h2 span{color:#4FD3C6}
+  .sub{margin-top:40px;font-size:44px;line-height:1.4;color:#AEBBC5}
+  /* tela de bloqueio */
+  .relogio{text-align:center;font:300 190px/1 Inter,sans-serif;color:#F2F6F8;letter-spacing:-.02em}
+  .data{text-align:center;font:500 40px Inter,sans-serif;color:#AEBBC5;margin:10px 0 90px}
+  .noti{display:flex;gap:26px;align-items:flex-start;padding:32px 34px;border-radius:40px;background:rgba(242,246,248,.95);color:#0B1217;box-shadow:0 40px 100px rgba(0,0,0,.55)}
+  .noti img{width:92px;height:92px;border-radius:22px;flex:none}
+  .noti .t{display:flex;justify-content:space-between;font:600 32px Inter,sans-serif;color:#46535C}
+  .noti b{display:block;margin-top:6px;font:700 40px Inter,sans-serif}
+  .noti span.c{display:block;margin-top:6px;font-size:37px;line-height:1.35;color:#26323A}
+  .grafico{padding:34px;border:1px solid #1E2A33;border-radius:34px;background:#0A1116;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+  .topo{display:flex;justify-content:space-between;align-items:center;font-size:30px;color:#7D8B96;margin-bottom:22px}
+  .topo b{color:#3CCB7F;font:700 44px "JetBrains Mono",monospace}
+  .grafico svg{display:block;width:100%;height:auto}
+  .legenda{margin-top:40px;font-size:40px;line-height:1.4;color:#AEBBC5}
+  .legenda b{color:#3CCB7F}.legenda i{font-style:normal;color:#EDB03F;font-weight:700}
+  .seq{display:grid;justify-items:center;gap:24px;text-align:center}
+  .seq .fogo{font-size:220px;line-height:1}
+  .seq .num{font:800 150px/1 Manrope,sans-serif;color:#F6B865;letter-spacing:-.04em}
+  .seq .rot{font:700 56px Manrope,sans-serif;color:#F2F6F8}
+  .dias{display:flex;gap:16px;margin-top:40px}
+  .dias i{width:92px;height:92px;border-radius:22px;background:#22303A;display:grid;place-items:center;font:700 30px Inter,sans-serif;font-style:normal;color:#7D8B96}
+  .dias i.f{background:#F59E0B;color:#2A1A00}
+  .fim{align-items:center;text-align:center}
+  .fim img{width:260px;height:260px;border-radius:60px;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+  .nome{margin-top:40px;font:800 92px/1 Manrope,sans-serif;letter-spacing:-.04em;color:#F2F6F8}
+  .nome em{font-style:normal;font-weight:600;color:#4FD3C6}
+  .frase{margin-top:30px;font:600 46px/1.35 Inter,sans-serif;color:#AEBBC5}
+  .gratis{margin-top:50px;padding:16px 36px;border-radius:999px;background:#2A2110;font:800 60px Manrope,sans-serif;color:#F6B865}
+  .url{margin-top:34px;padding:22px 44px;border-radius:999px;background:#0D7A72;color:#fff;font:800 50px Manrope,sans-serif}
+</style></head><body>
+
+<section class="cena" id="c1">
+  <h1>Aula de canto:<br><span>1 hora por semana.</span></h1>
+  <p class="sub" id="c1b">E nos outros 6 dias? 🤔</p>
+</section>
+
+<section class="cena" id="c2">
+  <div class="relogio">19:00</div>
+  <div class="data">sábado, 12 de dezembro</div>
+  <div class="noti" id="noti"><img src="../../../public/icone-192.png" alt=""><div style="flex:1"><div class="t"><span>Voz em Curso</span><span>agora</span></div><b>Ana, não perca a sequência!</b><span class="c">São 5 dias seguidos de treino. Bora fazer o de hoje? 🔥</span></div></div>
+</section>
+
+<section class="cena" id="c3">
+  <h2>Treino com afinador, <span>nota a nota.</span></h2>
+  <div class="grafico">
+    <div class="topo"><span>Vocalise em Dó maior</span><span><b id="pct">0%</b> no tom</span></div>
+    <svg viewBox="0 0 420 180">
+      <g stroke="#1D2831" stroke-width="1"><line x1="0" y1="30" x2="420" y2="30"/><line x1="0" y1="60" x2="420" y2="60"/><line x1="0" y1="90" x2="420" y2="90"/><line x1="0" y1="120" x2="420" y2="120"/><line x1="0" y1="150" x2="420" y2="150"/></g>
+      <g fill="#33C2B4" fill-opacity=".32"><rect x="14" y="140" width="40" height="18" rx="4"/><rect x="58" y="125" width="30" height="18" rx="4"/><rect x="92" y="140" width="40" height="18" rx="4"/><rect x="136" y="125" width="30" height="18" rx="4"/><rect x="170" y="110" width="40" height="18" rx="4"/><rect x="214" y="95" width="30" height="18" rx="4"/><rect x="248" y="80" width="96" height="18" rx="4"/><rect x="348" y="95" width="30" height="18" rx="4"/></g>
+      <g fill="none" stroke-width="4" stroke-linecap="round" id="linhas">
+        <path stroke="#3CCB7F" d="M18 150 C30 149 42 150 52 149 L62 135 C70 134 80 134 86 135 L96 150 C108 151 120 149 130 150 L140 135 C150 133 158 135 164 134"/>
+        <path stroke="#EDB03F" d="M174 121 C186 117 198 118 208 119"/>
+        <path stroke="#3CCB7F" d="M218 104 C228 104 236 105 242 104 L252 90 C270 88 290 92 306 89 C320 87 332 91 342 89 L352 104 C360 104 368 105 376 104"/>
+      </g>
+      <circle id="ponto" r="6" fill="#F6B865"/>
+    </svg>
+  </div>
+  <p class="legenda"><b>Verde</b>: afinado. <i>Amarelo</i>: passou do tom.</p>
+</section>
+
+<section class="cena" id="c4">
+  <div class="seq">
+    <div class="fogo" id="fogo">🔥</div>
+    <div class="num" id="num">5</div>
+    <div class="rot">dias seguidos</div>
+    <div class="dias"><i class="f">S</i><i class="f">T</i><i class="f">Q</i><i class="f">Q</i><i class="f">S</i><i id="hoje">S</i><i>D</i></div>
+  </div>
+</section>
+
+<section class="cena fim" id="c5">
+  <img src="../../../public/icone-512.png" alt="">
+  <div class="nome">voz <em>em curso</em></div>
+  <div class="frase">Rotina, afinador e lembrete.<br>Instala no celular, sem loja de apps.</div>
+  <div class="gratis">7 dias grátis</div>
+  <div class="url">vozemcurso.com.br</div>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const lim = (x) => Math.max(0, Math.min(1, x));
+const suave = (x) => { x = lim(x); return x * x * (3 - 2 * x); };
+const entre = (t, a, b) => suave((t - a) / (b - a));
+const cena = (t, a, b) => Math.min(entre(t, a, a + .4), 1 - entre(t, b - .4, b));
+
+const linhas = [...$('linhas').children];
+const tamanhos = linhas.map((p) => p.getTotalLength());
+const total = tamanhos.reduce((s, n) => s + n, 0);
+for (const [i, p] of linhas.entries()) p.style.strokeDasharray = tamanhos[i];
+
+window.quadro = (t) => {
+  // 1: 0–3,4 s
+  $('c1').style.opacity = cena(t, -1, 3.4);
+  $('c1b').style.opacity = entre(t, 1.3, 1.8);
+  $('c1b').style.transform = `translateY(${(1 - entre(t, 1.3, 1.8)) * 40}px)`;
+
+  // 2: 3,4–7,4 s — a notificação desce do topo
+  $('c2').style.opacity = cena(t, 3.4, 7.4);
+  const n = entre(t, 4.1, 4.6);
+  $('noti').style.transform = `translateY(${(1 - n) * -260}px) scale(${0.96 + 0.04 * n})`;
+  $('noti').style.opacity = n;
+
+  // 3: 7,4–11,6 s — a linha da voz é desenhada
+  $('c3').style.opacity = cena(t, 7.4, 11.6);
+  const p = lim((t - 7.8) / 3.2);
+  let resto = p * total, ultimo = null;
+  linhas.forEach((l, i) => {
+    const feito = Math.min(resto, tamanhos[i]);
+    l.style.strokeDashoffset = tamanhos[i] - feito;
+    l.style.opacity = feito > 0 ? 1 : 0;
+    if (feito > 0) ultimo = l.getPointAtLength(feito);
+    resto -= feito;
+  });
+  const pt = ultimo ?? { x: 18, y: 150 };
+  $('ponto').setAttribute('cx', pt.x); $('ponto').setAttribute('cy', pt.y);
+  $('ponto').style.opacity = p > 0 && p < 1 ? 1 : 0;
+  $('pct').textContent = Math.round(86 * p) + '%';
+
+  // 4: 11,6–14,4 s — a sequência sobe de 5 para 6
+  $('c4').style.opacity = cena(t, 11.6, 14.4);
+  const virou = t >= 12.6;
+  $('num').textContent = virou ? '6' : '5';
+  $('hoje').className = virou ? 'f' : '';
+  const pulo = entre(t, 12.6, 12.85) - entre(t, 12.85, 13.2);
+  $('fogo').style.transform = `scale(${1 + 0.25 * pulo})`;
+  $('num').style.transform = `scale(${1 + 0.2 * pulo})`;
+
+  // 5: 14,4–17 s
+  $('c5').style.opacity = entre(t, 14.4, 14.8);
+  $('c5').style.transform = `scale(${0.94 + 0.06 * entre(t, 14.4, 15)})`;
+};
+window.DURACAO = 17;
+quadro(0);
+</script>
+</body></html>

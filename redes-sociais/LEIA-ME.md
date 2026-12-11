@@ -10,9 +10,12 @@ Imagens geradas por `bash scripts/imagens/redes/gerar.sh` (edite os HTML de lá 
 | destaques/1-como.png … 5-duvidas.png | Capas dos destaques do Instagram (Como funciona, Professores, Alunos, Planos, Dúvidas) | 1080×1920 |
 
 | post-lancamento.png | Publicação de lançamento (LinkedIn e Instagram) | 1080×1350 |
+| carrossel-apresentacao/1.png … 6.png | Primeiro post do Instagram e do Facebook (carrossel "Conheça o Voz em Curso") | 1080×1350 |
+| carrossel-apresentacao/carrossel-linkedin.pdf | O mesmo carrossel como documento do LinkedIn | 6 páginas |
+| videos/reel-2-conheca.mp4 | Primeiro TikTok; também Reel e Short "Conheça o Voz em Curso" (sem som) | 1080×1920, 17 s |
 | videos/reel-1-afina.mp4 | Reel / TikTok / Shorts "Você afina ou acha que afina?" (sem som: escolha a música no app) | 1080×1920, 15 s |
 
-Plano de postagens: [calendario-30-dias.md](calendario-30-dias.md).
+Plano de postagens: [calendario-30-dias.md](calendario-30-dias.md). Textos dos primeiros posts: [primeiros-posts.md](primeiros-posts.md).
 Vídeos: edite `scripts/imagens/redes/reel-afina.html` e rode
 `node scripts/imagens/redes/gravar-video.mjs scripts/imagens/redes/reel-afina.html redes-sociais/videos/reel-1-afina.mp4`
 (precisa do ffmpeg: `brew install ffmpeg`).
