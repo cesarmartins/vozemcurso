@@ -16,6 +16,8 @@ interface Base {
   instrucoes: string[];
   /** Cuidado ou dica final, mostrado em destaque. */
   dica?: string;
+  /** Vídeo demonstrando o exercício (em public/), mostrado no treino sob "Ver como fazer". */
+  video?: { src: string; capa: string; segundos: number };
 }
 
 export interface ExercicioTempo extends Base {
@@ -48,6 +50,7 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
   {
     id: 'respiracao-sss',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/sopro-sss.mp4', capa: '/videos/exercicios/sopro-sss.jpg', segundos: 40 },
     nome: 'Sopro contínuo em "sss"',
     categoria: 'respiracao',
     aparelho: '',

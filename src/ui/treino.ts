@@ -267,6 +267,7 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
 
   function fecharPlayer() {
     pararCronometro();
+    pararVideo();
     atual = -1;
     player.hidden = true;
     desenhar();
@@ -274,6 +275,7 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
 
   function abrirPasso(i: number) {
     pararCronometro();
+    pararVideo();
     atual = i;
     const p = passos[i];
     if (!p) return fecharPlayer();
@@ -288,6 +290,7 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
   function desenharPlayer() {
     const p = passos[atual];
     if (!p) return;
+    pararVideo();
     player.replaceChildren();
 
     const topo = criar('div', 'player-topo');
@@ -333,28 +336,65 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
   }
 
   function corpoPadrao(e: ExercicioPadrao) {
-    if (e.tipo === 'tempo') player.append(cronometro());
-    else botaoCantar(() => void praticarVocalise(e));
+    // Cronômetro, instruções e dica. Com vídeo aberto, no computador, ficam ao lado dele (no celular, embaixo).
+    const lado = criar('div', 'player-lado');
+    if (e.tipo === 'tempo') lado.append(cronometro());
+    else botaoCantar(() => void praticarVocalise(e), lado);
 
     const passosLista = criar('ol', 'player-instrucoes');
     for (const t of e.instrucoes) passosLista.append(criar('li', undefined, t));
-    player.append(passosLista);
+    lado.append(passosLista);
 
     if (e.tipo === 'tempo' && e.textos?.length) {
       const textos = criar('div', 'player-textos');
       for (const t of e.textos) textos.append(criar('blockquote', undefined, t));
-      player.append(textos);
+      lado.append(textos);
     }
-    if (e.dica) player.append(criar('p', 'player-dica', e.dica));
+    if (e.dica) lado.append(criar('p', 'player-dica', e.dica));
+
+    if (e.video) {
+      const midia = criar('div', 'player-midia');
+      midia.append(videoDemo(e.video), lado);
+      player.append(midia);
+    } else player.append(lado);
   }
 
-  function botaoCantar(acao: () => void) {
+  /** Vídeo "Ver como fazer": já vem aberto e pausado (só a capa; o vídeo carrega quando tocar o play).
+   *  Fechar pausa; reabrir pelo título já começa a tocar. */
+  function videoDemo(v: NonNullable<ExercicioPadrao['video']>): HTMLElement {
+    const caixa = criar('details', 'player-video');
+    const resumo = criar('summary');
+    resumo.append(criar('span', 'player-video-play'), criar('b', undefined, 'Ver como fazer'), criar('span', 'muted small', `vídeo · ${v.segundos} s`));
+    const video = criar('video');
+    video.src = v.src;
+    video.poster = v.capa;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = 'none';
+    video.setAttribute('aria-label', 'Vídeo demonstrando o exercício');
+    caixa.append(resumo, video);
+    caixa.open = true;
+    let pelaPessoa = false;
+    resumo.addEventListener('click', () => (pelaPessoa = true));
+    caixa.addEventListener('toggle', () => {
+      if (!caixa.open) video.pause();
+      else if (pelaPessoa) void video.play().catch(() => {});
+      pelaPessoa = false;
+    });
+    return caixa;
+  }
+
+  function pararVideo() {
+    player.querySelectorAll('video').forEach((v) => v.pause());
+  }
+
+  function botaoCantar(acao: () => void, destino: HTMLElement = player) {
     const caixa = criar('div', 'player-cantar');
     const botao = criar('button', 'btn primary lg', 'Cantar com o piano');
     botao.type = 'button';
     botao.addEventListener('click', acao);
     caixa.append(botao, criar('span', 'muted small', 'Abre o gráfico no Afinador. Use fones. Depois volte ao Treino e toque em "Concluir".'));
-    player.append(caixa);
+    destino.append(caixa);
   }
 
   async function praticarVocalise(e: ExercicioVocalise) {

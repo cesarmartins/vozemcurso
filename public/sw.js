@@ -25,6 +25,8 @@ self.addEventListener('fetch', (evento) => {
   const url = new URL(pedido.url);
   // Só o nosso site. Supabase (dados, login, áudios) e fontes vão direto para a rede.
   if (url.origin !== self.location.origin) return;
+  // Vídeos dos exercícios: o navegador pede por partes (Range); deixa ir direto para a rede.
+  if (url.pathname.startsWith('/videos/')) return;
 
   // Páginas: tenta a rede (versão nova); sem internet, usa a última guardada.
   if (pedido.mode === 'navigate') {

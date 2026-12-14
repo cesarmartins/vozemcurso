@@ -2,11 +2,11 @@
 # Grava o Reel 3 "Sopro contínuo em sss" com som: a animação (reel-sopro-sss.html) e o áudio sintetizado
 # (inspiração com ruído suave, 4 batidas na contagem e o "sss" com ruído agudo, nos mesmos instantes da animação).
 # Uso, na raiz do projeto: sh scripts/imagens/redes/gravar-sopro.sh       → versão das redes sociais (43,5 s)
-#                           sh scripts/imagens/redes/gravar-sopro.sh app   → versão para os alunos, sem divulgação (40 s)
+#                           sh scripts/imagens/redes/gravar-sopro.sh app   → versão para os alunos, sem divulgação (40 s), que aparece no treino do app
 set -e
 cd "$(dirname "$0")/../../.."
 if [ "$1" = app ]; then
-  SAIDA=redes-sociais/videos/app/sopro-sss.mp4; PAGINA='reel-sopro-sss.html?app=1'; DUR=40
+  SAIDA=public/videos/exercicios/sopro-sss.mp4; PAGINA='reel-sopro-sss.html?app=1'; DUR=40
 else
   SAIDA=redes-sociais/videos/reel-3-sopro-sss.mp4; PAGINA=reel-sopro-sss.html; DUR=43.5
 fi
