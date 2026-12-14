@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Vídeo do exercício "Trava-línguas" (src/treino/padroes.ts). A voz é a Luciana do macOS (window.FALAS).
+     Gerar: node scripts/imagens/redes/gravar-exercicio.mjs trava-linguas [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .frase{position:absolute;left:70px;right:70px;padding:44px 48px;border-radius:40px;background:#111A21;border:1px solid #22303A;font:800 78px/1.25 Manrope,sans-serif;color:#5D6D78;letter-spacing:-.02em}
+  .frase span{transition:none}
+  .frase span.dita{color:#F2F6F8}
+  .frase span.agora{color:#4FD3C6}
+  .vel{position:absolute;left:90px;right:90px;top:1500px;display:flex;gap:24px}
+  .vel div{flex:1;padding:26px 0;border-radius:28px;background:#16222B;border:2px solid #22303A;text-align:center;font:800 46px Manrope,sans-serif;color:#5D6D78}
+  .vel div small{display:block;font:600 30px Inter,sans-serif;margin-top:6px}
+  .vel div.f{border-color:#4FD3C6;color:#4FD3C6;background:#12322F}
+  .lista{display:grid;gap:26px;margin-top:50px}
+  .lista div{padding:26px 34px;border-radius:28px;background:#16222B;border:1px solid #22303A;font:700 42px/1.3 Manrope,sans-serif;color:#E3EAEF;opacity:0}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Dicção e articulação</span>
+  <h1>Trava-<br><span>línguas</span></h1>
+  <p class="sub">Deixar a articulação clara e ágil.</p>
+  <div class="fichas"><b>sem aparelho</b><b>2 minutos</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 2</div><h2>Devagar,<br><span>exagerando</span> a boca</h2></div>
+  <div id="rosto2" style="position:absolute;left:315px;top:440px"></div>
+  <div class="frase" id="frase2" style="top:1120px"></div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 2</div><h2>Repita 3 vezes,<br><span>acelerando</span></h2></div>
+  <div id="rosto3" style="position:absolute;left:315px;top:440px"></div>
+  <div class="frase" id="frase3" style="top:1080px"></div>
+  <div class="vel" id="vel"><div>1ª<small>devagar</small></div><div>2ª<small>mais rápido</small></div><div>3ª<small>rápido</small></div></div>
+</section>
+
+<section class="cena centro" id="c4">
+  <h2>Faça o mesmo com<br><span>cada frase</span></h2>
+  <div class="lista" id="lista">
+    <div>Três pratos de trigo para três tigres tristes.</div>
+    <div>O peito do pé de Pedro é preto.</div>
+    <div>A aranha arranha a rã. A rã arranha a aranha.</div>
+    <div>Num ninho de mafagafos há sete mafagafinhos.</div>
+  </div>
+</section>
+
+<section class="cena centro" id="c5">
+  <h2>Clareza antes da <span>velocidade</span></h2>
+  <p class="sub">Se embolar, volte a ir devagar. A velocidade vem sozinha com o treino.</p>
+  <div class="dica"><b>Dica:</b> grave no celular e escute: dá para entender todas as palavras?</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena } = V;
+const fim = V.duracao(34.5);
+const PALAVRAS = ['O', 'rato', 'roeu', 'a', 'roupa', 'do', 'rei', 'de', 'Roma.'];
+const montar = (el) => PALAVRAS.map((p) => { const s = document.createElement('span'); s.textContent = p + ' '; el.append(s); return s; });
+const s2 = montar($('frase2')), s3 = montar($('frase3'));
+const r2 = V.rosto({ largura: 450 }); $('rosto2').append(r2.el);
+const r3 = V.rosto({ largura: 450 }); $('rosto3').append(r3.el);
+const bocaDe = (p) => { const v = p.toLowerCase().replace(/[^aeiouáéíóú]/g, ''); const u = v[v.length - 1] ?? ''; return 'aá'.includes(u) ? 'bocejo' : 'oóu'.includes(u) ? 'u' : 'sss'; };
+
+// Passo 1: palavra por palavra. Passo 2: a frase inteira 3 vezes (durações medidas da voz Luciana).
+const LENTO = PALAVRAS.map((p, i) => 5 + i * .62);
+const RAPIDO = [[13.6, 150, 2.87], [17.4, 190, 2.42], [20.7, 230, 2.1]];
+window.FALAS = [
+  ...PALAVRAS.map((p, i) => ({ t: LENTO[i], texto: p.replace('.', ''), taxa: 150 })),
+  ...RAPIDO.map(([t, taxa]) => ({ t, texto: PALAVRAS.join(' '), taxa })),
+];
+// início de cada palavra na fala corrida, proporcional ao número de letras
+const letras = PALAVRAS.map((p) => p.length + 1), total = letras.reduce((a, b) => a + b, 0);
+const inicioRel = letras.map((_, i) => letras.slice(0, i).reduce((a, b) => a + b, 0) / total);
+
+function pintar(spans, i, rosto) {
+  spans.forEach((s, k) => s.className = i === null ? (k < 0 ? 'dita' : '') : k < i ? 'dita' : k === i ? 'agora' : '');
+  rosto.boca(i === null ? 'fechada' : bocaDe(PALAVRAS[i]));
+}
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 12.5);
+  $('c3').style.opacity = cena(t, 12.5, 24);
+  $('c4').style.opacity = cena(t, 24, 30);
+  [...$('lista').children].forEach((d, i) => d.style.opacity = entre(t, 24.6 + i * .8, 25 + i * .8));
+  $('c5').style.opacity = V.ultima(t, 30);
+
+  // passo 1
+  let i2 = null;
+  LENTO.forEach((a, k) => { if (t >= a && t < a + .55) i2 = k; });
+  if (i2 === null && t > LENTO[8] + .55) s2.forEach((s) => s.className = 'dita'), r2.boca('fechada'); else pintar(s2, i2, r2);
+
+  // passo 2
+  let i3 = null, vez = -1;
+  RAPIDO.forEach(([a, , dur], v) => {
+    if (t >= a && t < a + dur) { vez = v; const k = (t - a) / dur; i3 = inicioRel.findLastIndex((x) => x <= k); }
+    else if (t >= a + dur) vez = Math.max(vez, v);
+  });
+  pintar(s3, i3, r3);
+  [...$('vel').children].forEach((d, k) => d.className = k === vez ? 'f' : '');
+  fim(t);
+};
+V.iniciar();
+</script>
+</body></html>

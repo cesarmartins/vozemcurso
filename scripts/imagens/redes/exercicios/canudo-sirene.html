@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Vídeo do exercício "Canudo: sirene" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs canudo-sirene [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .grafico svg{display:block;width:100%;height:auto}
+  .eixo{font:600 28px Inter,sans-serif;fill:#7D8B96}
+  .dois{position:absolute;left:60px;right:60px;top:430px;display:grid;gap:44px}
+  .dois .cartao{position:static}
+  .dois .rot b.nao{color:#FF7A7F}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Exercício com aparelho</span>
+  <h1>Canudo:<br><span>sirene</span></h1>
+  <p class="sub">Ligar o grave ao agudo sem quebras.</p>
+  <div class="fichas"><b>canudo</b><b>2 minutos</b><b>do grave ao agudo</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2>Lábios no canudo</h2></div>
+  <div id="rosto2" style="position:absolute;left:240px;top:330px"></div>
+  <div class="legenda" style="top:1130px">
+    <div id="l21"><i>1</i><span><b>Lábios fechados ao redor do canudo,</b> sem inflar as bochechas.</span></div>
+    <div id="l22"><i>2</i><span><b>Comece numa nota grave confortável,</b> com um “uuu” leve.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2>Deslize como<br>uma <span>sirene</span></h2></div>
+  <div class="cartao grafico" style="top:1420px"><div class="rot"><span>Sua voz</span><b id="rotulo3">sem parar o som</b></div>
+    <svg viewBox="0 0 900 300"><text class="eixo" x="0" y="30">agudo</text><text class="eixo" x="0" y="290">grave</text>
+      <line x1="120" y1="270" x2="900" y2="270" stroke="#22303A" stroke-width="2"/><path id="linha3" fill="none" stroke="#3CCB7F" stroke-width="8" stroke-linecap="round"/><circle id="ponto3" r="12" fill="#F6B865"/></svg></div>
+</section>
+
+<section class="cena" id="c4"><div class="topo"><div class="passo">Passo 3 de 3</div><h2>Se a voz <span>quebrar</span></h2></div>
+  <div class="dois">
+    <div class="cartao grafico" id="g4a"><div class="rot"><span>Quebrou no meio</span><b class="nao">✗</b></div>
+      <svg viewBox="0 0 900 260"><path d="M20 240 C150 238 260 200 360 150" fill="none" stroke="#3CCB7F" stroke-width="8" stroke-linecap="round"/><path d="M390 70 C470 40 560 30 620 30" fill="none" stroke="#EDB03F" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="375" cy="110" r="34" fill="none" stroke="#FF7A7F" stroke-width="5"/><text x="420" y="160" class="eixo" style="fill:#FF7A7F">salto</text></svg></div>
+    <div class="cartao grafico" id="g4b"><div class="rot"><span>Extensão menor, devagar no ponto difícil</span><b>✓</b></div>
+      <svg viewBox="0 0 900 260"><path d="M20 240 C180 236 300 190 380 140 C420 116 460 100 520 92 C600 84 660 140 760 200 C820 232 860 240 880 240" fill="none" stroke="#3CCB7F" stroke-width="8" stroke-linecap="round"/>
+        <rect x="350" y="70" width="120" height="110" rx="20" fill="#3CCB7F" fill-opacity=".12" stroke="#3CCB7F" stroke-dasharray="10 10" stroke-width="3"/></svg></div>
+  </div>
+  <p class="sub" id="s4" style="position:absolute;left:90px;right:90px;top:1300px">Diminua a extensão e passe devagar pela região da quebra. Ela vai sumindo com o treino.</p>
+</section>
+
+<section class="cena centro" id="c5">
+  <h2>Aumente <span>aos poucos</span></h2>
+  <p class="sub">A cada repetição, suba um pouco mais, sempre sem forçar o agudo nem apertar o grave.</p>
+  <div class="dica"><b>Dica:</b> o som sai baixinho mesmo. Bochechas paradas e ombros soltos do começo ao fim.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim, tela, MEIO } = V;
+const fim = V.duracao(32);
+const fig = V.figura();
+fig.enquadrar({ x: -92, y: 330, s: 2.2 }); fig.tronco(.4); fig.boca('canudo');
+const em = (x, y) => tela({ x: -92, y: 330, s: 2.2 }, x, y);
+const r2 = V.rosto({ largura: 600 }); $('rosto2').append(r2.el); r2.boca('canudo');
+
+// Sirenes: [início, fim, semitons no topo]
+const SIRENES = [[9.6, 13.6, 6], [14.2, 19.6, 11]];
+const altura = (t) => { const s = SIRENES.find(([a, b]) => t >= a && t <= b); return s ? Math.sin(Math.PI * (t - s[0]) / (s[1] - s[0])) * s[2] : null; };
+V.nota([8.5, 21], 10.2, () => em(270, 181), 470, 'Grave → agudo → grave', 'como uma sirene');
+V.nota([8.5, 21], 15, () => em(212, 262), 760, 'Pescoço solto,', 'sem esticar no agudo');
+const ondas = V.ondas(5);
+
+const X0 = 120, X1 = 890, Y0 = 260, ESCALA = 20; // px por semitom
+const tParaX = (t) => X0 + (t - 9.6) / (19.6 - 9.6) * (X1 - X0);
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 8.5);
+  ['l21', 'l22'].forEach((id, i) => { const o = entre(t, 4.4 + i * 1.3, 4.8 + i * 1.3); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  $('c3').style.opacity = cena(t, 8.5, 21);
+  fig.el.style.opacity = cena(t, 8.5, 21);
+  $('c4').style.opacity = cena(t, 21, 28);
+  $('g4a').style.opacity = entre(t, 21.4, 21.8); $('g4b').style.opacity = entre(t, 23, 23.4); $('s4').style.opacity = entre(t, 24.2, 24.6);
+  $('c5').style.opacity = V.ultima(t, 28);
+
+  // linha da voz desenhada até agora
+  const pts = [];
+  for (let u = 9.6; u <= Math.min(t, 19.6); u += 0.05) { const h = altura(u); if (h !== null) pts.push([tParaX(u), Y0 - h * ESCALA]); else pts.push(null); }
+  let d = '', novo = true;
+  for (const p of pts) { if (!p) { novo = true; continue; } d += (novo ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); novo = false; }
+  $('linha3').setAttribute('d', d);
+  const h = altura(t);
+  $('ponto3').setAttribute('opacity', h === null ? 0 : 1);
+  if (h !== null) { $('ponto3').setAttribute('cx', tParaX(t)); $('ponto3').setAttribute('cy', Y0 - h * ESCALA); }
+  $('rotulo3').textContent = t > 14.2 ? 'um pouco mais alto' : 'sem parar o som';
+  const forca = h === null ? 0 : 1;
+  const [lx, ly] = em(268, 181);
+  V.pintarOndas(ondas, lx, ly, t, forca * cena(t, 8.5, 21), 140);
+  fig.tronco(h === null ? .9 : .9 - .5 * lim((t - (t > 14.2 ? 14.2 : 9.6)) / 5));
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  for (const [a, b, topo] of SIRENES) S.voz(ctx, { ini: a, fim: b, hz: (u) => V.nota2hz(Math.sin(Math.PI * u / (b - a)) * topo, 174.6), forma: 'canudo', volume: .32, cents: 8 });
+  S.ruido(ctx, { ini: 13.6, fim: 14.2, hp: 200, lp: 1400, volume: .22, ataque: .2, soltura: .25 });
+};
+V.iniciar();
+</script>
+</body></html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- Vídeo do exercício "Lax Vox: bolhas na água" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs laxvox [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .eixo{font:600 28px Inter,sans-serif;fill:#7D8B96}
+  .medida{font:800 44px Manrope,sans-serif;fill:#F6B865}
+  .musica{position:absolute;font:700 90px Inter,sans-serif;color:#F6B865;opacity:0}
+  .grafico svg{display:block;width:100%;height:auto}
+  .duas{display:flex;gap:60px;justify-content:center;margin-top:60px}
+  .duas figure{margin:0;text-align:center;font:600 36px Inter,sans-serif;color:#C5D0D8}
+  .duas figure b{display:block;color:#F6B865;font:800 44px Manrope,sans-serif}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Exercício com aparelho</span>
+  <h1>Lax Vox:<br><span>bolhas na água</span></h1>
+  <p class="sub">Relaxar e aquecer a voz com a resistência da água.</p>
+  <div class="fichas"><b>garrafa com água</b><b>tubo</b><b>3 minutos</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 4</div><h2>Prepare a garrafa</h2></div>
+  <svg style="position:absolute;left:140px;top:330px;width:800px" viewBox="0 0 800 900">
+    <path d="M330 60 L470 60 L470 200 C560 230 580 280 580 330 L580 820 Q580 870 530 870 L270 870 Q220 870 220 820 L220 330 C220 280 240 230 330 200 Z" fill="#9FD9E8" fill-opacity=".12" stroke="#BFE6F0" stroke-width="6"/>
+    <path d="M224 470 L576 470 L576 820 Q576 866 530 866 L270 866 Q224 866 224 820 Z" fill="#33A3C2" fill-opacity=".45"/>
+    <line x1="224" y1="470" x2="576" y2="470" stroke="#BFEFFA" stroke-width="4"/>
+    <path d="M400 -20 L400 600" stroke="#CFE8F0" stroke-width="22" stroke-linecap="round" stroke-opacity=".95"/>
+    <path d="M400 -20 L400 600" stroke="#7FB6C6" stroke-width="6" stroke-linecap="round"/>
+    <g id="bolhas2"></g>
+    <path d="M600 470 L640 470 L640 600 L600 600" fill="none" stroke="#F6B865" stroke-width="5"/>
+    <text class="medida" x="600" y="670">2 a 5 cm</text>
+    <text class="eixo" x="30" y="478">água</text>
+  </svg>
+  <div class="legenda" style="top:1290px">
+    <div id="l21"><i>1</i><span><b>Água até a metade</b> de uma garrafa (de 500 ml a 1 litro).</span></div>
+    <div id="l22"><i>2</i><span><b>Ponta do tubo de 2 a 5 cm</b> abaixo da superfície.</span></div>
+    <div id="l23"><i>3</i><span><b>Garrafa apoiada</b> na mão ou na mesa, na altura do peito.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 4</div><h2>“Uuu” com bolhas</h2></div></section>
+<section class="cena" id="c4"><div class="topo"><div class="passo">Passo 3 de 4</div><h2>Agora, <span>sirenes</span></h2></div>
+  <div class="cartao grafico" style="top:1660px"><div class="rot"><span>grave → agudo → grave</span><b>bolhas regulares</b></div>
+    <svg viewBox="0 0 900 120"><path id="linha4" fill="none" stroke="#3CCB7F" stroke-width="7" stroke-linecap="round"/></svg></div>
+</section>
+<section class="cena" id="c5"><div class="topo"><div class="passo">Passo 4 de 4</div><h2>Termine com<br>uma <span>melodia</span></h2></div></section>
+
+<section class="cena centro" id="c6">
+  <h2>Comece <span>raso</span></h2>
+  <p class="sub">Quanto mais fundo o tubo, mais resistência. Vá aprofundando aos poucos, nos próximos dias.</p>
+  <div class="duas"><figure><b>2 cm</b>mais leve</figure><figure><b>5 cm</b>mais força</figure></div>
+  <div class="dica"><b>Bolhas constantes</b> são o sinal de que o ar está saindo por igual.</div>
+</section>
+
+<div id="musica"></div>
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim, tela } = V;
+const fim = V.duracao(37.5);
+const Q = { x: -92, y: 300, s: 2.2 };
+const em = (x, y) => tela(Q, x, y);
+const fig = V.figura();
+fig.enquadrar(Q); fig.tronco(.5); fig.boca('tubo'); fig.garrafa(true);
+
+// bolhas no desenho da garrafa (passo 1)
+const b2 = Array.from({ length: 18 }, () => V.novo('circle', $('bolhas2'), { fill: '#E8F8FC', 'fill-opacity': '.85' }));
+
+V.nota([10, 19], 11.4, () => em(318, 440), 760, 'Bolhas constantes', 'sem parar');
+V.nota([10, 19], 12.8, () => em(270, 181), 470, 'Lábios firmes no tubo,', 'bochechas paradas');
+V.nota([10, 19], 14.2, () => em(212, 262), 1060, 'Ombros soltos');
+V.nota([26.5, 33], 27.5, () => em(270, 181), 470, 'Uma música simples', 'cantada pelo tubo');
+
+// som: [início, fim]
+const UUU = [[11, 15.5], [16, 18.8]];
+const SIRENE = [19.8, 25.8];
+const MELODIA = [[27.2, 0], [27.8, 0], [28.4, 7], [29, 7], [29.6, 9], [30.2, 9], [30.8, 7, 1.1], [32.2, null]];
+const soando = (t) => UUU.some(([a, b]) => t >= a && t < b) || (t >= SIRENE[0] && t < SIRENE[1]) || (t >= 27.2 && t < 32.1);
+const notasEl = MELODIA.slice(0, 7).map(([a], i) => { const d = document.createElement('div'); d.className = 'musica'; d.textContent = i % 2 ? '♫' : '♪'; $('musica').append(d); return { d, a }; });
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 10);
+  ['l21', 'l22', 'l23'].forEach((id, i) => { const o = entre(t, 4.4 + i * 1.3, 4.8 + i * 1.3); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  b2.forEach((c, i) => {
+    const u = (t * .9 + i / b2.length) % 1;
+    c.setAttribute('cx', 400 + (V.sorte(i) - .5) * 150 * u + Math.sin(t * 5 + i) * 6); c.setAttribute('cy', 596 - u * 124);
+    c.setAttribute('r', 5 + 8 * V.sorte(i + 3) * (.5 + u)); c.setAttribute('opacity', u < .95 ? 1 : 0);
+  });
+  $('c3').style.opacity = cena(t, 10, 19);
+  $('c4').style.opacity = cena(t, 19, 26.5);
+  $('c5').style.opacity = cena(t, 26.5, 33);
+  fig.el.style.opacity = cena(t, 10, 33);
+  $('c6').style.opacity = V.ultima(t, 33);
+
+  const s = soando(t);
+  fig.bolhas(t, s ? 1 : 0);
+  fig.tronco(s ? .8 : .5);
+  // linha da sirene
+  const pts = [];
+  for (let u = SIRENE[0]; u <= Math.min(t, SIRENE[1]); u += .05) pts.push([20 + (u - SIRENE[0]) / 6 * 860, 110 - Math.sin(Math.PI * (u - SIRENE[0]) / 6) * 95]);
+  $('linha4').setAttribute('d', pts.length ? 'M' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L') : '');
+  // notas musicais subindo
+  const [mx, my] = em(330, 300);
+  notasEl.forEach(({ d, a }, i) => {
+    const u = lim((t - a) / 2.2);
+    d.style.opacity = u > 0 && u < 1 ? Math.sin(Math.PI * u) : 0;
+    d.style.left = (mx + 60 + i * 50 + Math.sin(u * 6 + i) * 20) + 'px';
+    d.style.top = (my - 40 - u * 260) + 'px';
+  });
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  for (const [a, b] of UUU) { S.voz(ctx, { ini: a, fim: b, hz: 196, forma: 'canudo', volume: .26 }); S.bolhas(ctx, a + .1, b - .1, 14, .1); }
+  S.voz(ctx, { ini: SIRENE[0], fim: SIRENE[1], hz: (u) => V.nota2hz(Math.sin(Math.PI * u / 6) * 9, 174.6), forma: 'canudo', volume: .26, cents: 8 });
+  S.bolhas(ctx, SIRENE[0], SIRENE[1], 14, .1);
+  for (let i = 0; i < 7; i++) {
+    const [a, st, dur] = MELODIA[i];
+    S.voz(ctx, { ini: a, fim: a + (dur ?? .58), hz: V.nota2hz(st, 196), forma: 'canudo', volume: .26, ataque: .04, soltura: .08 });
+  }
+  S.bolhas(ctx, 27.2, 32, 14, .1);
+  S.ruido(ctx, { ini: 15.5, fim: 16, hp: 200, lp: 1400, volume: .2, ataque: .2, soltura: .2 });
+};
+V.iniciar();
+</script>
+</body></html>

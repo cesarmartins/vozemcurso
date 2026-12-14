@@ -28,6 +28,8 @@ export interface ExercicioTempo extends Base {
   series?: string;
   /** Textos para ler em voz alta (dicção). */
   textos?: string[];
+  /** Tabela de sílabas sorteada, falada no ritmo de um clique (com e sem rolha). Substitui o cronômetro. */
+  silabas?: { linhas: number; bpm: number };
 }
 
 /** Padrão de notas em semitons a partir da tônica (ex.: escala 1-2-3-4-5-4-3-2-1). */
@@ -66,6 +68,57 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
     dica: 'Não force até o fim do ar. Se sentir tontura, pare e respire normalmente.',
   },
   {
+    id: 'respiracao-4-8',
+    tipo: 'tempo',
+    nome: 'Inspira em 4, solta em 8',
+    categoria: 'respiracao',
+    aparelho: '',
+    duracao: 120,
+    series: '6 respirações',
+    objetivo: 'Encher sem pressa e soltar o ar devagar, por igual.',
+    instrucoes: [
+      'Em pé, com a coluna alongada e as mãos nas costelas, logo acima da cintura.',
+      'Inspire pelo nariz contando 4 tempos: sinta as costelas abrirem para os lados e a barriga ir para a frente.',
+      'Solte o ar pela boca, num "fff" leve, contando 8 tempos, sem deixar as costelas caírem de uma vez.',
+      'Quando ficar fácil, solte em 10 ou 12 tempos. Os ombros não sobem em nenhum momento.',
+    ],
+    dica: 'Conte num ritmo calmo, cerca de um tempo por segundo. Se sentir tontura, pare e respire normalmente.',
+  },
+  {
+    id: 'respiracao-pulsos',
+    tipo: 'tempo',
+    nome: 'Pulsos em "f"',
+    categoria: 'respiracao',
+    aparelho: '',
+    duracao: 90,
+    series: '4 × 8 pulsos',
+    objetivo: 'Acordar a musculatura do abdômen que dá o apoio para cantar.',
+    instrucoes: [
+      'Em pé, com uma mão na barriga, logo abaixo das costelas.',
+      'Solte o ar em "f" curtos e firmes: f! f! f! f!, um por tempo.',
+      'Cada "f" é um pulso pequeno da barriga para dentro. Entre um e outro, a barriga solta e o ar entra sozinho.',
+      'Faça 8 pulsos, descanse e repita. Depois tente em "s" e em "x".',
+    ],
+    dica: 'O movimento é da barriga, não do peito nem dos ombros. A garganta fica solta.',
+  },
+  {
+    id: 'respiracao-contagem',
+    tipo: 'tempo',
+    nome: 'Contagem em um fôlego',
+    categoria: 'respiracao',
+    aparelho: '',
+    duracao: 120,
+    series: '4 vezes',
+    objetivo: 'Usar o ar aos poucos enquanto fala, como no canto.',
+    instrucoes: [
+      'Inspire pelo nariz em 4 tempos, abrindo as costelas.',
+      'Conte em voz alta, num tom confortável: "um, dois, três…", sem pressa e com a voz sempre do mesmo tamanho.',
+      'Pare antes de faltar ar e anote até onde chegou.',
+      'Nas próximas vezes, tente chegar um pouco mais longe sem acelerar a contagem nem apertar a garganta.',
+    ],
+    dica: 'O objetivo é dosar o ar, não bater recorde. A voz do último número tem que soar igual à do primeiro.',
+  },
+  {
     id: 'respirom',
     tipo: 'tempo',
     nome: 'Respirom: força para inspirar',
@@ -87,6 +140,7 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
   {
     id: 'canudo-continuo',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/canudo-continuo.mp4', capa: '/videos/exercicios/canudo-continuo.jpg', segundos: 38 },
     nome: 'Canudo: som contínuo',
     categoria: 'aparelhos',
     aparelho: 'Canudo',
@@ -103,6 +157,7 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
   {
     id: 'canudo-sirene',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/canudo-sirene.mp4', capa: '/videos/exercicios/canudo-sirene.jpg', segundos: 32 },
     nome: 'Canudo: sirene',
     categoria: 'aparelhos',
     aparelho: 'Canudo',
@@ -118,6 +173,7 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
   {
     id: 'laxvox',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/laxvox.mp4', capa: '/videos/exercicios/laxvox.jpg', segundos: 38 },
     nome: 'Lax Vox: bolhas na água',
     categoria: 'aparelhos',
     aparelho: 'Lax Vox',
@@ -136,6 +192,7 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
   {
     id: 'vibracao-labios',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/vibracao-labios.mp4', capa: '/videos/exercicios/vibracao-labios.jpg', segundos: 35 },
     nome: 'Vibração de lábios (brrr)',
     categoria: 'vibracao',
     aparelho: '',
@@ -161,11 +218,45 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
       'Se não sair, faça só com o sopro, sem som, até a língua vibrar.',
     ],
   },
+  {
+    id: 'humming',
+    tipo: 'tempo',
+    nome: 'Humming: "mmm" no rosto',
+    categoria: 'vibracao',
+    aparelho: '',
+    duracao: 120,
+    objetivo: 'Levar a vibração da voz para a frente do rosto, com pouco esforço.',
+    instrucoes: [
+      'Feche os lábios de leve, com os dentes separados e a língua solta.',
+      'Faça um "mmm" numa nota confortável, como quem concorda com alguém.',
+      'Procure a vibração nos lábios, no nariz e nas bochechas. Se precisar, encoste um dedo nos lábios para sentir.',
+      'Deslize o "mmm" do grave ao agudo e volte. No fim, abra para "mmm-aaa" mantendo a vibração na frente.',
+    ],
+    dica: 'Se a vibração ficar só na garganta, sorria de leve e pense o som "na ponta do nariz".',
+  },
+  {
+    id: 'brrr-piano',
+    tipo: 'vocalise',
+    nome: 'Brrr com o piano',
+    categoria: 'vibracao',
+    aparelho: '',
+    padrao: [0, 4, 7, 4, 0],
+    nota: 0.55,
+    subidas: 4,
+    objetivo: 'Afinar o arpejo com os lábios vibrando, sem esforço na garganta.',
+    instrucoes: [
+      'Use fones de ouvido.',
+      'Faça a vibração de lábios ("brrr") cantando junto com o piano: 1-3-5-3-1.',
+      'Mantenha os lábios vibrando do começo ao fim. Se travarem, apoie os dedos nas bochechas.',
+      'Olhe o gráfico: mesmo com "brrr", a linha da voz deve ficar em cima das barras.',
+    ],
+  },
 
   // ---------- Aquecimento com piano ----------
   {
     id: 'escala-5-notas',
     tipo: 'vocalise',
+    video: { src: '/videos/exercicios/escala-5-notas.mp4', capa: '/videos/exercicios/escala-5-notas.jpg', segundos: 32 },
     nome: 'Escala de 5 notas',
     categoria: 'aquecimento',
     aparelho: '',
@@ -212,11 +303,29 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
       'Tente deixar a linha da voz reta e verde no gráfico.',
     ],
   },
+  {
+    id: 'escala-9-notas',
+    tipo: 'vocalise',
+    nome: 'Escala de 9 notas',
+    categoria: 'aquecimento',
+    aparelho: '',
+    padrao: [0, 2, 4, 5, 7, 9, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2, 0],
+    nota: 0.3,
+    subidas: 2,
+    objetivo: 'Passar por toda a extensão com agilidade, ligando o grave ao agudo.',
+    instrucoes: [
+      'Use fones de ouvido. Faça depois da Escala de 5 notas, com a voz já aquecida.',
+      'Cante em "a" ou "i", ligando as notas, sem parar entre elas.',
+      'Suba e desça num fôlego só: respire antes de começar cada escala.',
+      'No agudo, deixe a voz mais leve em vez de empurrar. Se ficar alto demais, pare e espere a descida.',
+    ],
+  },
 
   // ---------- Dicção ----------
   {
     id: 'trava-linguas',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/trava-linguas.mp4', capa: '/videos/exercicios/trava-linguas.jpg', segundos: 35 },
     nome: 'Trava-línguas',
     categoria: 'diccao',
     aparelho: '',
@@ -250,6 +359,24 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
     dica: 'Pare se sentir dor na mandíbula.',
   },
   {
+    id: 'silabas-rolha',
+    tipo: 'tempo',
+    nome: 'Sílabas com rolha',
+    categoria: 'diccao',
+    aparelho: 'Rolha',
+    duracao: 120,
+    series: '4 linhas, com e sem rolha',
+    silabas: { linhas: 4, bpm: 80 },
+    objetivo: 'Treinar os encontros com R (PR, BR, TR, DR, CR, GR, FR) para a letra sair clara.',
+    instrucoes: [
+      'Segure a rolha (ou uma caneta) entre os dentes da frente, sem morder forte.',
+      'Toque em Iniciar. A cada clique, fale a sílaba marcada pela bolinha.',
+      'Cada linha vai duas vezes: primeiro com a rolha, depois sem. Os cliques graves avisam a hora de colocar ou tirar a rolha.',
+      'Exagere o movimento dos lábios e da língua, e deixe o R bem vibrado.',
+    ],
+    dica: 'A sequência muda a cada vez que você entra. Se estiver rápido, diminua o bpm. Pare se sentir dor na mandíbula.',
+  },
+  {
     id: 'vogais',
     tipo: 'tempo',
     nome: 'Vogais bem abertas',
@@ -267,6 +394,7 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
   {
     id: 'bocejo-suspiro',
     tipo: 'tempo',
+    video: { src: '/videos/exercicios/bocejo-suspiro.mp4', capa: '/videos/exercicios/bocejo-suspiro.jpg', segundos: 29 },
     nome: 'Bocejo-suspiro',
     categoria: 'pos-show',
     aparelho: '',
@@ -290,6 +418,38 @@ export const EXERCICIOS_PADRAO: ExercicioPadrao[] = [
       'Com o canudo, faça sirenes curtas sempre descendo, do médio para o grave.',
       'Termine numa nota da sua voz de fala, bem leve.',
     ],
+  },
+  {
+    id: 'massagem-rosto',
+    tipo: 'tempo',
+    nome: 'Massagem no rosto e na mandíbula',
+    categoria: 'pos-show',
+    aparelho: '',
+    duracao: 90,
+    objetivo: 'Soltar a mandíbula e o rosto depois de cantar.',
+    instrucoes: [
+      'Com a boca entreaberta, apoie as pontas dos dedos logo abaixo das maçãs do rosto, na frente das orelhas.',
+      'Faça círculos lentos e firmes, descendo até o ângulo da mandíbula.',
+      'Deixe o queixo cair, solto, enquanto massageia. Ele não precisa fazer força nenhuma.',
+      'Termine massageando de leve as têmporas e embaixo do queixo.',
+    ],
+    dica: 'Pressão firme, mas sem dor. Bom também antes de dormir em dias de muito ensaio.',
+  },
+  {
+    id: 'alongamento-pescoco',
+    tipo: 'tempo',
+    nome: 'Alongamento de pescoço e ombros',
+    categoria: 'pos-show',
+    aparelho: '',
+    duracao: 120,
+    objetivo: 'Soltar a tensão que vai para o pescoço e os ombros ao cantar.',
+    instrucoes: [
+      'Sentado ou em pé, com a coluna alongada. Respire devagar durante todo o exercício.',
+      'Incline a cabeça para o lado, levando a orelha em direção ao ombro, e fique 15 segundos. Repita do outro lado.',
+      'Leve o queixo devagar em direção ao peito e fique 15 segundos.',
+      'Suba os ombros em direção às orelhas, segure 2 segundos e solte de uma vez. Faça 5 vezes, depois gire os ombros para trás.',
+    ],
+    dica: 'Movimentos lentos, sem forçar e sem girar a cabeça em círculos completos. Pare se sentir dor ou tontura.',
   },
 ];
 

@@ -742,3 +742,32 @@ button.admin-who:hover b { color: var(--accent); }
 .admin-lista-item:first-child { border-top: 0; }
 @media (max-width: 1100px) { .admin-graficos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .admin-graficos > :last-child { grid-column: 1 / -1; } }
 @media (max-width: 720px) { .admin-graficos, .admin-listas { grid-template-columns: minmax(0, 1fr); } .admin-graficos > :last-child { grid-column: auto; } }
+
+/* Sílabas com rolha */
+.silabas { display: grid; gap: 14px; padding: 18px; border-radius: var(--r); background: var(--sunk); }
+.silabas-estado { min-height: 24px; font: 700 17px/1.35 var(--f-display); color: var(--fg-2); }
+.silabas-estado.preparo { color: var(--warn); }
+.silabas-estado.com { color: var(--accent); }
+.silabas-estado.sem { color: var(--good); }
+.silabas-estado.fim { color: var(--good); }
+.silabas-tabela { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; }
+.silabas-tabela th { width: 38px; font: 700 13px var(--f-mono); color: var(--muted); text-align: center; }
+.silabas-marcas { display: flex; justify-content: center; gap: 3px; margin-top: 4px; }
+.silabas-marcas i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+.silabas-marcas i.ok { background: var(--good); }
+.silabas-tabela td { position: relative; padding: 14px 2px 10px; border-radius: var(--r-sm); background: var(--surface); text-align: center; font: 800 clamp(13px, 2.6vw, 20px)/1 var(--f-display); letter-spacing: .02em; color: var(--fg-2); transition: background .08s, color .08s; }
+.silabas-tabela tr.vez td { color: var(--fg); }
+.silabas-tabela tr.feita td { opacity: .45; }
+.silabas-tabela td.atual { background: var(--accent); color: #fff; }
+.silabas-tabela td::before { content: ""; position: absolute; top: 4px; left: 50%; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: transparent; }
+.silabas-tabela td.atual::before { background: #fff; }
+.silabas-controles { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.silabas-bpm { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: var(--surface); }
+.silabas-bpm span { min-width: 72px; text-align: center; font: 600 14px var(--f-mono); }
+.silabas-bpm .btn { min-width: 36px; padding-inline: 0; }
+@media (max-width: 520px) {
+  .silabas { padding: 12px 8px; }
+  .silabas-tabela { border-spacing: 2px; }
+  .silabas-tabela th { width: 18px; font-size: 11px; }
+  .silabas-tabela td { padding: 13px 0 9px; font-size: 14px; letter-spacing: -.02em; }
+}

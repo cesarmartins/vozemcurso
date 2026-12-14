@@ -7,6 +7,7 @@ import { carregarProgresso, concluirDia, lerProgresso, marcar, reiniciarDia } fr
 import { dataLocal, duracaoPasso, metaAlcancada, METAS_SEQUENCIA, montarRotina, naSemana, NOMES_BLOCO, proximaMeta, recorde, sequencia, ultimosDias, type ExercicioEnviado, type Passo } from '../treino/rotina';
 import { gerarVocalise, notasDoVocalise, tonicaPara } from '../treino/vocalise';
 import type { ContextoBiblioteca, ExercicioParaPraticar } from './biblioteca';
+import { painelSilabas, type PainelSilabas } from './silabas';
 
 // Tela "Treino": a rotina do dia (estilo academia) e o player passo a passo com cronômetro.
 
@@ -83,6 +84,7 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
   let ultimoTique = 0;
   let quadro = 0;
   let wake: WakeLockSentinel | null = null;
+  let silabas: PainelSilabas | null = null;
 
   const hoje = () => dataLocal(new Date());
   /** Para quem estuda sozinho, o bloco "do professor" é o dos próprios exercícios. */
@@ -338,7 +340,10 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
   function corpoPadrao(e: ExercicioPadrao) {
     // Cronômetro, instruções e dica. Com vídeo aberto, no computador, ficam ao lado dele (no celular, embaixo).
     const lado = criar('div', 'player-lado');
-    if (e.tipo === 'tempo') lado.append(cronometro());
+    if (e.tipo === 'tempo' && e.silabas) {
+      silabas = painelSilabas(e.silabas);
+      lado.append(silabas.el);
+    } else if (e.tipo === 'tempo') lado.append(cronometro());
     else botaoCantar(() => void praticarVocalise(e), lado);
 
     const passosLista = criar('ol', 'player-instrucoes');
@@ -385,6 +390,8 @@ export function iniciarTreino(opcoes: OpcoesTreino): ControleTreino {
   }
 
   function pararVideo() {
+    silabas?.parar();
+    silabas = null;
     player.querySelectorAll('video').forEach((v) => v.pause());
   }
 

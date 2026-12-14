@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Vídeo do exercício "Vibração de lábios (brrr)" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs vibracao-labios [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .grafico svg{display:block;width:100%;height:auto}
+  .eixo{font:600 26px Inter,sans-serif;fill:#7D8B96}
+  .fase{font:700 30px Inter,sans-serif;fill:#9FB0BC}
+  .brrr{position:absolute;font:800 120px Manrope,sans-serif;color:#F6B865;letter-spacing:-.02em;opacity:0}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Exercício de vibração</span>
+  <h1>Vibração<br>de lábios <span>(brrr)</span></h1>
+  <p class="sub">Soltar a musculatura e aquecer a voz com leveza.</p>
+  <div class="fichas"><b>sem aparelho</b><b>2 minutos</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2>Lábios soltos,<br>como um <span>motorzinho</span></h2></div>
+  <div id="rosto2" style="position:absolute;left:240px;top:420px"></div>
+  <div class="brrr" id="brrr2" style="left:660px;top:1060px">brrr</div>
+  <div class="legenda" style="top:1220px">
+    <div id="l21"><i>1</i><span><b>Lábios juntinhos e soltos,</b> sem apertar.</span></div>
+    <div id="l22"><i>2</i><span><b>Sopre fazendo “brrr”</b> com som, deixando os lábios vibrarem.</span></div>
+    <div id="l23"><i>3</i><span><b>Dentes separados</b> e mandíbula solta.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2>Travou?<br>Use os <span>dedos</span></h2></div>
+  <div id="rosto3" style="position:absolute;left:240px;top:420px"></div>
+  <div class="legenda" style="top:1260px">
+    <div id="l31"><i>✓</i><span><b>Apoie as pontas dos dedos nas bochechas,</b> perto dos cantos da boca, e empurre de leve para cima.</span></div>
+    <div id="l32"><i>✓</i><span>Isso tira o peso das bochechas e os lábios vibram mais fácil.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c4"><div class="topo"><div class="passo">Passo 3 de 3</div><h2>Nota, escala<br>e <span>sirene</span></h2></div>
+  <div class="cartao grafico" style="top:1500px"><div class="rot"><span id="fase4">Uma nota confortável</span><b>brrr</b></div>
+    <svg viewBox="0 0 900 230"><text class="eixo" x="0" y="26">agudo</text><text class="eixo" x="0" y="222">grave</text>
+      <line x1="300" y1="20" x2="300" y2="220" stroke="#22303A" stroke-width="2"/><line x1="610" y1="20" x2="610" y2="220" stroke="#22303A" stroke-width="2"/>
+      <path id="linha4" fill="none" stroke="#3CCB7F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle id="ponto4" r="11" fill="#F6B865"/></svg></div>
+</section>
+
+<section class="cena centro" id="c5">
+  <h2>Sopro <span>leve</span></h2>
+  <p class="sub">Use só o ar necessário para os lábios continuarem vibrando. Se o som parar, solte mais os lábios em vez de soprar mais forte.</p>
+  <div class="dica"><b>Repita</b> por 2 minutos, alternando notas, escalas e sirenes, sempre na região confortável.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim, tela } = V;
+const fim = V.duracao(34.5);
+const Q = { x: -92, y: 330, s: 2.2 };
+const em = (x, y) => tela(Q, x, y);
+const r2 = V.rosto({ largura: 600 }); $('rosto2').append(r2.el); r2.boca('brrr');
+const r3 = V.rosto({ largura: 600 }); $('rosto3').append(r3.el); r3.boca('brrr'); r3.dedos(true);
+const fig = V.figura(); fig.enquadrar(Q); fig.tronco(.5); fig.boca('brrr');
+V.nota([17, 30], 18.6, () => em(272, 181), 480, 'Lábios vibrando', 'o tempo todo');
+V.nota([17, 30], 20, () => em(212, 262), 800, 'Ombros e pescoço', 'soltos');
+
+// Trechos com som: [início, fim]
+const NOTA = [18, 21.5], ESCALA = [22.5, 26.55], SIRENE = [27, 29.8];
+const PADRAO = [0, 2, 4, 5, 7, 5, 4, 2, 0];
+const BRRR = [[5, 10], [12.5, 16.5], NOTA, ESCALA, SIRENE];
+function altura(t) {
+  if (t >= NOTA[0] && t < NOTA[1]) return 2;
+  if (t >= ESCALA[0] && t < ESCALA[1]) return PADRAO[Math.min(8, Math.floor((t - ESCALA[0]) / .45))];
+  if (t >= SIRENE[0] && t < SIRENE[1]) return Math.sin(Math.PI * (t - SIRENE[0]) / (SIRENE[1] - SIRENE[0])) * 9;
+  return null;
+}
+const xDe = (t) => t < 21.5 ? 80 + (t - 18) / 3.5 * 200 : t < 26.6 ? 320 + (t - 22.5) / 4.05 * 270 : 630 + (t - 27) / 2.8 * 260;
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 11);
+  ['l21', 'l22', 'l23'].forEach((id, i) => { const o = entre(t, 4.4 + i * 1.3, 4.8 + i * 1.3); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  $('c3').style.opacity = cena(t, 11, 17);
+  ['l31', 'l32'].forEach((id, i) => { const o = entre(t, 11.8 + i * 1.4, 12.2 + i * 1.4); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  $('c4').style.opacity = cena(t, 17, 30);
+  fig.el.style.opacity = cena(t, 17, 30);
+  $('c5').style.opacity = V.ultima(t, 30);
+
+  const vib = (a, b) => (t >= a && t < b ? Math.min(entre(t, a, a + .2), 1 - entre(t, b - .2, b)) : 0);
+  const forca = Math.max(...BRRR.map(([a, b]) => vib(a, b)));
+  r2.vibrar(t, forca); r3.vibrar(t, forca); fig.labiosVibrando(t, forca);
+  $('brrr2').style.opacity = vib(5, 10);
+  $('brrr2').style.transform = `translate(${Math.sin(t * 50) * 4}px, ${Math.cos(t * 43) * 3}px)`;
+
+  // gráfico: linha desenhada até agora
+  const pts = [];
+  for (let u = 18; u <= Math.min(t, 29.8); u += .03) { const h = altura(u); pts.push(h === null ? null : [xDe(u), 200 - h * 18]); }
+  let d = '', novo = true;
+  for (const p of pts) { if (!p) { novo = true; continue; } d += (novo ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); novo = false; }
+  $('linha4').setAttribute('d', d);
+  const h = altura(t);
+  $('ponto4').setAttribute('opacity', h === null ? 0 : 1);
+  if (h !== null) { $('ponto4').setAttribute('cx', xDe(t)); $('ponto4').setAttribute('cy', 200 - h * 18); }
+  $('fase4').textContent = t < 22 ? 'Uma nota confortável' : t < 26.8 ? 'Escala: 1-2-3-4-5-4-3-2-1' : 'Sirene: grave → agudo → grave';
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  const brrr = (ini, fim, hz) => {
+    S.voz(ctx, { ini, fim, hz, forma: 'u', volume: .3, am: { hz: 27, prof: .85 }, ataque: .08, soltura: .12, cents: 6 });
+    S.ruido(ctx, { ini, fim, hp: 300, lp: 2500, volume: .05, am: { hz: 27, prof: .9 }, ataque: .08, soltura: .12 });
+  };
+  brrr(5, 10, 196); brrr(12.5, 16.5, 196);
+  brrr(NOTA[0], NOTA[1], V.nota2hz(2, 174.6));
+  brrr(ESCALA[0], ESCALA[1], (u) => V.nota2hz(PADRAO[Math.min(8, Math.floor(u / .45))], 174.6));
+  brrr(SIRENE[0], SIRENE[1], (u) => V.nota2hz(Math.sin(Math.PI * u / 2.8) * 9, 174.6));
+};
+V.iniciar();
+</script>
+</body></html>

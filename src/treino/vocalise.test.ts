@@ -59,4 +59,10 @@ describe('vocalises gerados', () => {
       expect(e.instrucoes.length).toBeGreaterThan(0);
     }
   });
+
+  it('cada seção dos exercícios padrão tem 4 exercícios', () => {
+    const porSecao = new Map<string, number>();
+    for (const e of EXERCICIOS_PADRAO) porSecao.set(e.categoria, (porSecao.get(e.categoria) ?? 0) + 1);
+    expect(Object.fromEntries(porSecao)).toEqual({ respiracao: 4, aparelhos: 4, vibracao: 4, aquecimento: 4, diccao: 4, 'pos-show': 4 });
+  });
 });
