@@ -12,6 +12,8 @@ Imagens geradas por `bash scripts/imagens/redes/gerar.sh` (edite os HTML de lá 
 | post-lancamento.png | Publicação de lançamento (LinkedIn e Instagram) | 1080×1350 |
 | carrossel-apresentacao/1.png … 6.png | Primeiro post do Instagram e do Facebook (carrossel "Conheça o Voz em Curso") | 1080×1350 |
 | carrossel-apresentacao/carrossel-linkedin.pdf | O mesmo carrossel como documento do LinkedIn | 6 páginas |
+| videos/reel-3-sopro-sss.mp4 | Reel / TikTok / Shorts do exercício "Sopro contínuo em sss": postura, inspiração em 4 tempos, língua e boca por dentro, sopro (com som do "sss"; se usar música, deixe baixa). Gerar: `sh scripts/imagens/redes/gravar-sopro.sh` | 1080×1920, 43 s |
+| videos/app/sopro-sss.mp4 | Mesmo vídeo do "Sopro contínuo em sss" para os alunos dentro do app: sem a tela final de divulgação, termina em "Descanse e repita". Gerar: `sh scripts/imagens/redes/gravar-sopro.sh app` | 1080×1920, 40 s |
 | videos/reel-2-conheca.mp4 | Primeiro TikTok; também Reel e Short "Conheça o Voz em Curso" (sem som) | 1080×1920, 17 s |
 | videos/reel-1-afina.mp4 | Reel / TikTok / Shorts "Você afina ou acha que afina?" (sem som: escolha a música no app) | 1080×1920, 15 s |
 

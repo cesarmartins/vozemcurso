@@ -1,0 +1,344 @@
+<!doctype html>
+<!-- Reel 3 "Sopro contínuo em sss" (1080×1920, 43,5 s): animação do exercício de respiração do treino padrão
+     (src/treino/padroes.ts). Mostra a postura, a inspiração em 4 tempos, a boca por dentro e o sopro.
+     O quadro do instante t é desenhado por window.quadro(t); ?t=12 mostra um instante parado.
+     Gerar: scripts/imagens/redes/gravar-sopro.sh (vídeo + som do "sss" sintetizado).
+     Com ?app=1 sai a versão para os alunos, sem a tela final de divulgação (gravar-sopro.sh app). -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<style>
+  html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+  *{box-sizing:border-box}
+  body{background:radial-gradient(900px 900px at 70% 30%,#12322F 0%,transparent 62%),#0B1217;color:#C5D0D8;font-family:Inter,sans-serif;position:relative}
+  .cena{position:absolute;inset:0;opacity:0}
+  .centro{display:flex;flex-direction:column;justify-content:center;padding:0 90px}
+  .topo{position:absolute;left:90px;right:90px;top:110px}
+  .passo{font:700 34px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4FD3C6}
+  h1{margin:0;font:800 112px/1.04 Manrope,sans-serif;letter-spacing:-.04em;color:#F4F8FA}
+  h1 span,h2 span{color:#4FD3C6}
+  h2{margin:14px 0 0;font:800 76px/1.08 Manrope,sans-serif;letter-spacing:-.03em;color:#F4F8FA}
+  .etiqueta{align-self:flex-start;margin-bottom:40px;padding:14px 30px;border-radius:999px;background:#12322F;color:#4FD3C6;font:700 36px Inter,sans-serif}
+  .sub{margin-top:44px;font-size:46px;line-height:1.4;color:#AEBBC5}
+  .fichas{display:flex;flex-wrap:wrap;gap:20px;margin-top:60px}
+  .fichas b{padding:18px 30px;border-radius:24px;background:#16222B;border:1px solid #22303A;font:600 38px Inter,sans-serif;color:#E3EAEF}
+  #c5{z-index:2}
+  #figura{position:absolute;left:0;top:0;transform-origin:0 0;opacity:0}
+  #ov{position:absolute;inset:0;pointer-events:none}
+  .nota{position:absolute;width:430px;font:600 44px/1.25 Inter,sans-serif;color:#F2F6F8;opacity:0}
+  .nota small{display:block;margin-top:6px;font:500 34px/1.3 Inter,sans-serif;color:#9FB0BC}
+  .contagem{display:flex;gap:26px;margin-top:44px}
+  .contagem i{width:116px;height:116px;border-radius:50%;border:4px solid #2A3A45;display:grid;place-items:center;font:800 58px Manrope,sans-serif;font-style:normal;color:#5D6D78}
+  .contagem i.f{background:#4FD3C6;border-color:#4FD3C6;color:#06201D}
+  .relogio{position:absolute;right:90px;top:150px;font:700 96px "JetBrains Mono",monospace;color:#F6B865}
+  .medidor{position:absolute;left:60px;right:60px;top:1650px;padding:26px 30px 20px;border-radius:32px;background:rgba(11,18,23,.94);border:1px solid #22303A}
+  .medidor .rot{display:flex;justify-content:space-between;font:600 34px Inter,sans-serif;color:#9FB0BC;margin-bottom:16px}
+  .medidor .rot b{color:#3CCB7F}
+  .medidor svg{display:block;width:100%;height:130px}
+  #corte{position:absolute;left:108px;top:250px;width:864px;height:1080px}
+  .legenda{position:absolute;left:90px;right:90px;top:1350px;display:grid;gap:26px}
+  .legenda div{display:flex;gap:24px;align-items:flex-start;font:500 37px/1.32 Inter,sans-serif;color:#C5D0D8;opacity:0}
+  .legenda b{color:#F2F6F8;font-weight:700}
+  .legenda i{flex:none;width:62px;height:62px;border-radius:50%;background:#F6B865;color:#2A1A00;display:grid;place-items:center;font:800 36px Manrope,sans-serif;font-style:normal;margin-top:-4px}
+  .rep{display:flex;gap:22px;margin:50px 0 20px}
+  .rep i{width:132px;height:132px;border-radius:50%;border:4px solid #2A3A45;display:grid;place-items:center;font:800 60px Manrope,sans-serif;font-style:normal;color:#5D6D78}
+  .rep i.f{background:#4FD3C6;border-color:#4FD3C6;color:#06201D}
+  .dica{margin-top:70px;padding:40px 44px;border-radius:36px;background:#2A2110;border:1px solid #4A3A1A;font:500 42px/1.4 Inter,sans-serif;color:#F3DDB4}
+  .dica b{color:#F6B865}
+  .fim{align-items:center;text-align:center}
+  .fim img{width:260px;height:260px;border-radius:60px;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+  .nome{margin-top:40px;font:800 92px/1 Manrope,sans-serif;letter-spacing:-.04em;color:#F2F6F8}
+  .nome em{font-style:normal;font-weight:600;color:#4FD3C6}
+  .frase{margin-top:30px;font:600 46px/1.35 Inter,sans-serif;color:#AEBBC5}
+  .gratis{margin-top:50px;padding:16px 36px;border-radius:999px;background:#2A2110;font:800 60px Manrope,sans-serif;color:#F6B865}
+  .url{margin-top:34px;padding:22px 44px;border-radius:999px;background:#0D7A72;color:#fff;font:800 50px Manrope,sans-serif}
+</style></head><body>
+
+<!-- 1. Abertura -->
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Exercício de respiração</span>
+  <h1>Sopro contínuo em <span>“sss”</span></h1>
+  <p class="sub">Controlar a saída do ar: a base para sustentar as notas.</p>
+  <div class="fichas"><b>5 sopros</b><b>2 minutos</b><b>sem aparelho</b></div>
+</section>
+
+<!-- 2. Postura -->
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 4</div><h2>Postura</h2></div></section>
+
+<!-- 3. Inspiração -->
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 4</div><h2>Inspire pelo nariz<br>em <span>4 tempos</span></h2>
+  <div class="contagem" id="contagem"><i>1</i><i>2</i><i>3</i><i>4</i></div></div></section>
+
+<!-- 4. Corte da cabeça -->
+<section class="cena" id="c4"><div class="topo"><div class="passo">Passo 3 de 4</div><h2>A boca no <span>“sss”</span></h2></div>
+  <svg id="corte" viewBox="250 150 340 425">
+    <defs><clipPath id="cabecaClip"><path id="perfil" d="M300 60 C400 50 465 90 472 150 C474 175 484 192 502 214 L528 238 C531 247 522 253 502 253 C494 255 492 263 497 274 C503 286 502 300 494 311 L488 315 C499 322 501 338 492 349 C484 357 479 363 483 376 C488 401 470 425 440 430 C420 432 405 442 401 470 L399 640 L232 640 L236 520 C180 500 134 420 130 300 C128 160 200 66 300 60 Z"/></clipPath></defs>
+    <use href="#perfil" fill="#E8B48F"/>
+    <g clip-path="url(#cabecaClip)">
+      <!-- cavidade nasal, faringe e boca (ar) -->
+      <path fill="#3A1D25" d="M486 214 C440 196 380 188 336 192 C304 196 290 222 290 262 L296 400 L300 640 L344 640 L342 470 C342 420 350 330 400 296 L470 290 L470 326 L440 340 C420 300 380 270 330 270 C320 240 330 230 345 236 L470 244 Z"/>
+      <!-- céu da boca: palato duro e mole (véu) com úvula -->
+      <path fill="#D9877E" d="M470 238 C430 232 380 232 345 236 C326 238 308 248 300 262 C312 262 320 270 322 286 C324 304 332 312 336 306 C338 292 340 276 352 268 C380 262 420 262 462 268 C470 262 474 250 470 238 Z"/>
+      <!-- língua -->
+      <path id="lingua" fill="#E06A78" d="M346 520 C340 470 336 400 350 350 C360 310 392 290 420 288 C436 287 446 284 452 280 C458 278 462 284 458 292 C452 300 446 304 446 312 C446 324 452 334 444 344 C430 362 404 380 392 420 C384 450 380 490 380 520 Z"/>
+      <path fill="none" stroke="#B8475A" stroke-width="2.5" stroke-linecap="round" d="M372 330 C392 310 420 302 446 296"/>
+      <!-- dentes -->
+      <path fill="#F7F3EA" stroke="#C9BFAE" stroke-width="1.5" d="M466 262 L482 262 C486 280 486 298 482 313 L474 314 C468 300 465 282 466 262 Z"/>
+      <path fill="#F7F3EA" stroke="#C9BFAE" stroke-width="1.5" d="M470 319 L480 318 C482 334 480 350 476 362 L462 362 C464 346 466 332 470 319 Z"/>
+      <!-- lábios -->
+      <path fill="#C9666A" d="M484 262 C494 270 504 290 497 305 C495 310 492 313 487 314 C486 296 485 280 484 262 Z"/>
+      <path fill="#C9666A" d="M483 320 C492 320 500 330 497 342 C494 352 486 358 478 364 C482 350 483 334 483 320 Z"/>
+      <!-- traqueia e laringe insinuadas -->
+      <path fill="none" stroke="#C78C6E" stroke-width="3" d="M346 560 L346 640 M300 560 L300 640"/>
+    </g>
+    <use href="#perfil" fill="none" stroke="#C78C6E" stroke-width="3"/>
+    <circle cx="420" cy="120" r="5" fill="#1B2A33"/>
+    <!-- caminho do ar (usado pelas partículas) -->
+    <path id="caminhoAr" fill="none" stroke="none" d="M321 630 L320 470 C320 400 322 330 352 300 C372 284 410 280 440 280 C452 276 459 273 463 279 C465 290 470 306 478 316 L500 317 L590 318"/>
+    <g id="ar4"></g>
+    <!-- marcadores -->
+    <g font-family="Manrope" font-weight="800" font-size="20" text-anchor="middle" id="marcas">
+      <g id="m1"><line x1="452" y1="286" x2="420" y2="214" stroke="#F6B865" stroke-width="2.5"/><circle cx="452" cy="286" r="5" fill="#F6B865"/><circle cx="420" cy="208" r="17" fill="#F6B865"/><text x="420" y="215" fill="#2A1A00">1</text></g>
+      <g id="m2"><line x1="478" y1="316" x2="548" y2="372" stroke="#F6B865" stroke-width="2.5"/><circle cx="478" cy="316" r="5" fill="#F6B865"/><circle cx="552" cy="376" r="17" fill="#F6B865"/><text x="552" y="383" fill="#2A1A00">2</text></g>
+      <g id="m3"><line x1="497" y1="296" x2="552" y2="282" stroke="#F6B865" stroke-width="2.5"/><circle cx="497" cy="296" r="5" fill="#F6B865"/><circle cx="556" cy="280" r="17" fill="#F6B865"/><text x="556" y="287" fill="#2A1A00">3</text></g>
+      <g id="m4"><line x1="320" y1="470" x2="282" y2="470" stroke="#F6B865" stroke-width="2.5"/><circle cx="320" cy="470" r="5" fill="#F6B865"/><circle cx="276" cy="470" r="17" fill="#F6B865"/><text x="276" y="477" fill="#2A1A00">4</text></g>
+    </g>
+    <!-- de frente -->
+    <g id="frente" transform="translate(528 512)">
+      <circle r="62" fill="#16222B" stroke="#2A3A45" stroke-width="2"/>
+      <ellipse cx="0" cy="6" rx="34" ry="13" fill="#C9666A"/>
+      <path fill="#3A1D25" d="M-24 5 C-12 1 12 1 24 5 C12 10 -12 10 -24 5 Z"/>
+      <rect x="-16" y="1.5" width="32" height="3.6" rx="1.5" fill="#F7F3EA"/>
+      <rect x="-14" y="6" width="28" height="3" rx="1.5" fill="#F7F3EA"/>
+      <text y="-34" text-anchor="middle" font-family="Inter" font-weight="600" font-size="13" fill="#9FB0BC">de frente</text>
+    </g>
+  </svg>
+  <div class="legenda">
+    <div id="l1"><i>1</i><span><b>Ponta da língua perto da gengiva de cima</b>, sem encostar. As laterais tocam os dentes de cima.</span></div>
+    <div id="l2"><i>2</i><span><b>Dentes quase fechados:</b> o ar sai por uma fresta.</span></div>
+    <div id="l3"><i>3</i><span><b>Lábios soltos</b>, levemente abertos, sem fazer bico.</span></div>
+    <div id="l4"><i>4</i><span><b>Garganta aberta e relaxada:</b> quem trabalha é a respiração, não o pescoço.</span></div>
+  </div>
+</section>
+
+<!-- 5. O sopro -->
+<section class="cena" id="c5"><div class="topo"><div class="passo">Passo 4 de 4</div><h2>Solte em <span>“sss”</span></h2></div>
+  <div class="relogio" id="relogio">0:00</div>
+  <div class="medidor"><div class="rot"><span>Volume do “sss”</span><b id="igual">sempre igual ✓</b></div>
+    <svg viewBox="0 0 900 130" preserveAspectRatio="none">
+      <rect x="0" y="40" width="900" height="50" rx="12" fill="#3CCB7F" fill-opacity=".12"/>
+      <line x1="0" y1="65" x2="900" y2="65" stroke="#2A3A45" stroke-width="2" stroke-dasharray="8 10"/>
+      <path id="nivel" fill="none" stroke="#3CCB7F" stroke-width="6" stroke-linecap="round"/>
+    </svg></div>
+</section>
+
+<!-- 6. Repita -->
+<section class="cena centro" id="c6">
+  <h2>Descanse e repita</h2>
+  <div class="rep" id="rep"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></div>
+  <p class="sub" style="margin-top:20px">Vá até onde for confortável. Entre um sopro e outro, respire normalmente.</p>
+  <div class="dica"><b>Atenção:</b> não force até o fim do ar. Se sentir tontura, pare e respire normalmente.</div>
+</section>
+
+<!-- 7. Fim -->
+<section class="cena centro fim" id="c7">
+  <img src="../../../public/icone-512.png" alt="">
+  <div class="nome">voz <em>em curso</em></div>
+  <div class="frase">Esse e outros exercícios na sua rotina,<br>com afinador e lembrete.</div>
+  <div class="gratis">7 dias grátis</div>
+  <div class="url">vozemcurso.com.br</div>
+</section>
+
+<!-- Figura de corpo inteiro, de perfil (cenas 2, 3 e 5) -->
+<svg id="figura" viewBox="0 0 400 1000" width="400" height="1000">
+  <path d="M198 585 L214 760 L202 940" stroke="#1F3B4D" stroke-width="66" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="168" y="936" width="104" height="40" rx="18" fill="#22303A"/>
+  <rect x="182" y="190" width="38" height="80" fill="#D9A07C"/>
+  <path id="tronco" fill="#2BB3A6"/>
+  <path d="M166 578 L240 578 L242 606 L164 606 Z" fill="#1F3B4D"/>
+  <path d="M204 292 L208 430 L218 545" stroke="#E8B48F" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M204 292 L207 380" stroke="#26A196" stroke-width="48" stroke-linecap="round" fill="none"/>
+  <circle cx="219" cy="556" r="23" fill="#E8B48F"/>
+  <path fill="#E8B48F" d="M205 62 C245 60 268 88 266 118 L270 132 C284 146 284 152 270 156 C268 164 270 170 268 176 C266 186 268 190 262 196 C258 210 246 216 230 214 C214 212 205 208 196 200 C168 196 142 172 140 136 C138 92 165 62 205 62 Z"/>
+  <path fill="#3A2A22" d="M140 140 C135 84 172 54 214 56 C248 58 268 80 268 106 C250 98 226 94 206 100 C196 118 186 150 182 178 C164 174 146 162 140 140 Z"/>
+  <ellipse cx="198" cy="148" rx="10" ry="16" fill="#D9A07C"/>
+  <circle cx="240" cy="124" r="5" fill="#1B2A33"/>
+  <path d="M232 110 Q242 106 252 110" stroke="#3A2A22" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path id="bocaFechada" d="M256 181 Q262 183 268 181" stroke="#9C4F4F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+  <line id="prumo" x1="196" y1="146" x2="200" y2="958" stroke="#4FD3C6" stroke-width="2.5" stroke-dasharray="7 9"/>
+  <path id="bocaAberta" d="M255 178 Q263 176 269 178 Q263 186 255 184 Z" fill="#3A1D25" opacity="0"/>
+</svg>
+
+<svg id="ov" viewBox="0 0 1080 1920"></svg>
+
+<script>
+const $ = (id) => document.getElementById(id);
+// ?app=1: versão para os alunos dentro do app, sem a tela final de divulgação (termina em "Descanse e repita").
+const APP = new URLSearchParams(location.search).has('app');
+const lim = (x) => Math.max(0, Math.min(1, x));
+const suave = (x) => { x = lim(x); return x * x * (3 - 2 * x); };
+const entre = (t, a, b) => suave((t - a) / (b - a));
+const cena = (t, a, b) => Math.min(entre(t, a, a + .4), 1 - entre(t, b - .4, b));
+const mix = (a, b, k) => a + (b - a) * k;
+const NS = 'http://www.w3.org/2000/svg';
+const novo = (tag, pai, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); pai.appendChild(e); return e; };
+const sorte = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+// Enquadramentos da figura: corpo inteiro (postura) e meio corpo (respiração)
+const INTEIRO = { x: 60, y: 330, s: 1.5 }, MEIO = { x: -92, y: 400, s: 2.2 };
+const tela = (q, x, y) => [q.x + q.s * x, q.y + q.s * y];
+
+// Tronco: e = 0 (vazio) a 1 (cheio). A barriga e as costelas se abrem; os ombros não sobem.
+function tronco(e) {
+  const b = (n) => (n * e).toFixed(1);
+  return `M175 255 C160 265 ${155 - 8 * e} 330 ${158 - 12 * e} 400 C${160 - 6 * e} 470 170 520 168 590 L238 590 ` +
+    `C${245 + 22 * e} 560 ${244 + 38 * e} 500 ${242 + 34 * e} 460 C${240 + 26 * e} 420 ${252 + 18 * e} 400 ${252 + 12 * e} 350 ` +
+    `C${252 + 5 * e} 300 245 265 228 255 Z`;
+}
+
+// Anotações com linha (cenas 2, 3 e 5)
+const ov = $('ov');
+const notas = [];
+function nota(c, ini, alvo, ty, texto, detalhe) {
+  const div = document.createElement('div');
+  div.className = 'nota'; div.style.left = '610px'; div.style.top = ty + 'px';
+  div.innerHTML = texto + (detalhe ? `<small>${detalhe}</small>` : '');
+  document.body.appendChild(div);
+  const g = novo('g', ov);
+  const l = novo('line', g, { stroke: '#4FD3C6', 'stroke-width': 3 });
+  const p = novo('circle', g, { r: 9, fill: '#4FD3C6' });
+  notas.push({ c, ini, alvo, ty, div, g, l, p });
+}
+const [ini2, fim2] = [3.5, 10.4], [ini3, fim3] = [10.4, 17], [ini5, fim5] = [25, 35];
+const em2 = (x, y) => tela(INTEIRO, x, y), em3 = (x, y) => tela(MEIO, x, y);
+nota(2, 4.4, () => em2(258, 205), 520, 'Queixo paralelo ao chão');
+nota(2, 5.4, () => em2(206, 268), 700, 'Ombros soltos,', 'para baixo e para trás');
+nota(2, 6.4, () => em2(163, 430), 930, 'Coluna alongada', 'orelha, ombro, quadril e tornozelo na mesma linha');
+nota(2, 7.4, () => em2(214, 760), 1380, 'Joelhos destravados');
+nota(2, 8.2, () => em2(244, 960), 1620, 'Pés firmes,', 'na largura do quadril');
+let encher = 0;
+nota(3, 11.2, () => em3(278, 150), 520, 'Pelo nariz,', 'sem barulho');
+nota(3, 13.2, () => em3(212, 262), 916, 'Ombros não sobem');
+nota(3, 15.0, () => em3(244 + 34 * encher, 470), 1326, 'Barriga e costelas abrem', 'para a frente e para os lados');
+nota(5, 27.5, () => em3(212, 262), 916, 'Peito e ombros parados');
+nota(5, 29.5, () => em3(244 + 34 * encher, 470), 1326, 'Barriga volta devagar,', 'sem empurrar');
+
+// Partículas: ar entrando pelo nariz (3) e saindo em "sss" (5)
+const gIn = novo('g', ov), gOut = novo('g', ov);
+const entra = Array.from({ length: 26 }, () => novo('circle', gIn, { fill: '#BFEFEA' }));
+const sai = Array.from({ length: 90 }, () => novo('circle', gOut, { fill: '#BFEFEA' }));
+
+// Partículas dentro do corte (4)
+const caminho = $('caminhoAr'), compr = caminho.getTotalLength();
+const ar4 = Array.from({ length: 70 }, () => novo('circle', $('ar4'), { fill: '#BFEFEA' }));
+
+// Linha do volume
+const nivelPts = Array.from({ length: 121 }, (_, i) => {
+  const x = i * 7.5, ruido = (sorte(i) - .5) * 5 + Math.sin(i * .7) * 2;
+  const ataque = Math.min(1, i / 6), queda = Math.min(1, (120 - i) / 5);
+  return [x, 65 + (1 - ataque * queda) * 40 + ruido * ataque * queda];
+});
+const nivel = $('nivel');
+
+window.quadro = (t) => {
+  // 1
+  $('c1').style.opacity = cena(t, -1, ini2);
+
+  // Figura: entra na postura, aproxima para a respiração, some no corte, volta no sopro
+  const fig = $('figura');
+  const z = entre(t, fim2 - .2, fim2 + .7);
+  const q = { x: mix(INTEIRO.x, MEIO.x, z), y: mix(INTEIRO.y, MEIO.y, z), s: mix(INTEIRO.s, MEIO.s, z) };
+  fig.style.transform = `translate(${q.x}px,${q.y}px) scale(${q.s})`;
+  fig.style.opacity = Math.max(cena(t, ini2, fim3), cena(t, ini5, fim5));
+  $('prumo').style.opacity = Math.min(entre(t, 6.4, 7), 1 - entre(t, fim2 - .4, fim2));
+
+  // Respiração: enche de 11 a 15 s, esvazia (sem chegar ao fim) de 26 a 34 s
+  encher = t < 20 ? entre(t, 11, 15) : 1 - .85 * lim((t - 26) / 8);
+  if (t < 11) encher = 0;
+  $('tronco').setAttribute('d', tronco(encher));
+  const soprando = t > 25.9 && t < 34.2;
+  $('bocaAberta').style.opacity = soprando ? 1 : 0;
+  $('bocaFechada').style.opacity = soprando ? 0 : 1;
+
+  // 2, 3, 5: títulos e anotações
+  $('c2').style.opacity = cena(t, ini2, fim2);
+  $('c3').style.opacity = cena(t, ini3, fim3);
+  $('c5').style.opacity = cena(t, ini5, fim5);
+  for (const n of notas) {
+    const [a, b] = n.c === 2 ? [ini2, fim2] : n.c === 3 ? [ini3, fim3] : [ini5, fim5];
+    const o = Math.min(entre(t, n.ini, n.ini + .4), 1 - entre(t, b - .4, b));
+    n.div.style.opacity = o; n.g.style.opacity = o;
+    n.div.style.transform = `translateX(${(1 - entre(t, n.ini, n.ini + .4)) * 30}px)`;
+    const [px, py] = n.alvo();
+    n.p.setAttribute('cx', px); n.p.setAttribute('cy', py);
+    n.l.setAttribute('x1', px); n.l.setAttribute('y1', py); n.l.setAttribute('x2', 595); n.l.setAttribute('y2', n.ty + 30);
+  }
+
+  // Contagem de 4 tempos
+  [...$('contagem').children].forEach((el, i) => {
+    el.className = t >= 11 + i ? 'f' : '';
+    const pulo = entre(t, 11 + i, 11.15 + i) - entre(t, 11.15 + i, 11.5 + i);
+    el.style.transform = `scale(${1 + .18 * pulo})`;
+  });
+
+  // Ar entrando pelo nariz
+  const [nx, ny] = em3(272, 150);
+  entra.forEach((c, i) => {
+    const u = ((t * .9 + i / entra.length) % 1);
+    const ativo = t > 11 && t < 15 ? 1 : 0;
+    c.setAttribute('cx', nx + 40 + (1 - u) * 300);
+    c.setAttribute('cy', ny + (sorte(i) - .5) * 120 * (1 - u) + 10);
+    c.setAttribute('r', 4 + 4 * sorte(i + 9));
+    c.setAttribute('opacity', ativo * Math.sin(Math.PI * u) * .8 * cena(t, 11, 15));
+  });
+
+  // Ar saindo em "sss": fluxo fino, regular, que se espalha ao longe
+  const [mx, my] = em3(268, 181);
+  const forca = cena(t, 26, 34);
+  sai.forEach((c, i) => {
+    const u = ((t * 1.4 + i / sai.length) % 1);
+    const abre = u * u;
+    c.setAttribute('cx', mx + 14 + u * 520);
+    c.setAttribute('cy', my + (sorte(i) - .5) * 180 * abre + Math.sin(t * 6 + i) * 4 * u);
+    c.setAttribute('r', 3 + 5 * sorte(i + 3) * (.4 + u));
+    c.setAttribute('opacity', forca * (1 - u) * .9);
+  });
+
+  // Relógio e volume
+  const seg = lim((t - 26) / 8) * 8;
+  $('relogio').textContent = '0:0' + Math.floor(seg);
+  const k = Math.round(lim((t - 26) / 8) * 120);
+  nivel.setAttribute('d', k < 1 ? '' : 'M' + nivelPts.slice(0, k + 1).map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L'));
+  $('igual').style.opacity = entre(t, 29, 29.5);
+
+  // 4: corte da cabeça
+  $('c4').style.opacity = cena(t, fim3, ini5);
+  ['m1', 'm2', 'm3', 'm4'].forEach((id, i) => {
+    const o = entre(t, 18 + i * 1.3, 18.4 + i * 1.3);
+    $(id).style.opacity = o;
+    $('l' + (i + 1)).style.opacity = o;
+    $('l' + (i + 1)).style.transform = `translateY(${(1 - o) * 24}px)`;
+  });
+  $('frente').style.opacity = entre(t, 18.3, 18.8);
+  const fluxo = cena(t, 17.8, 25);
+  ar4.forEach((c, i) => {
+    const u = ((t * .45 + i / ar4.length) % 1);
+    const p = caminho.getPointAtLength(u * compr);
+    const fora = Math.max(0, p.x - 500) / 90;
+    c.setAttribute('cx', p.x);
+    c.setAttribute('cy', p.y + (sorte(i) - .5) * (p.x < 430 ? 14 : 2.5) + (sorte(i + 5) - .5) * 70 * fora * fora);
+    c.setAttribute('r', 2 + 2 * sorte(i + 1));
+    c.setAttribute('opacity', fluxo * Math.min(1, u * 8) * (1 - fora * .9) * .95);
+  });
+
+  // 6: repetições
+  $('c6').style.opacity = APP ? entre(t, fim5, fim5 + .4) : cena(t, fim5, 39.5);
+  [...$('rep').children].forEach((el, i) => { el.className = t >= 35.6 + i * .45 ? 'f' : ''; });
+
+  // 7
+  $('c7').style.opacity = APP ? 0 : entre(t, 39.5, 39.9);
+  $('c7').style.transform = `scale(${0.94 + 0.06 * entre(t, 39.5, 40.1)})`;
+};
+window.DURACAO = APP ? 40 : 43.5;
+quadro(Number(new URLSearchParams(location.search).get('t') ?? 0));
+</script>
+</body></html>
