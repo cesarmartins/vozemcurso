@@ -1,0 +1,107 @@
+<!doctype html>
+<!-- Vídeo do exercício "Escala de 9 notas" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs escala-9-notas [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .grafico svg{display:block;width:100%;height:auto}
+  .num{font:800 46px Manrope,sans-serif;fill:#5D6D78;text-anchor:middle}
+  .num.f{fill:#F6B865}
+  .leg{font:600 40px/1.4 Inter,sans-serif;color:#AEBBC5}
+  .leg b{color:#3CCB7F}
+  .vogal{position:absolute;right:90px;top:170px;padding:14px 30px;border-radius:999px;background:#12322F;color:#4FD3C6;font:800 44px Manrope,sans-serif}
+  .folego{position:absolute;left:90px;right:90px;top:1180px;text-align:center;font:800 60px Manrope,sans-serif;color:#F2F6F8}
+  .folego span{color:#4FD3C6}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Aquecimento com piano</span>
+  <h1>Escala de<br><span>9 notas</span></h1>
+  <p class="sub">Passar por toda a extensão com agilidade, ligando o grave ao agudo.</p>
+  <div class="fichas"><b>com piano</b><b>use fones</b><b>voz já aquecida</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2>Sobe até o 9<br>e <span>desce ligado</span></h2></div>
+  <div class="vogal">em “a” ou “i”</div>
+  <svg style="position:absolute;left:40px;top:560px;width:1000px" viewBox="0 0 1000 520"><g id="numeros"></g><g id="teclas" transform="translate(0 110)"></g></svg>
+  <div class="folego" id="folego">Respire antes… e <span>um fôlego só</span></div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2>Olhe o <span>gráfico</span></h2></div>
+  <div class="cartao grafico" style="top:470px"><div class="rot"><span id="tom3">Dó maior</span><b id="pct3">no tom</b></div>
+    <svg viewBox="0 0 900 640"><g id="grade3"></g><g id="barras3"></g><g id="voz3"></g><circle id="ponto3" r="12" fill="#F6B865"/></svg></div>
+  <p class="leg" style="position:absolute;left:90px;right:90px;top:1320px">A linha da voz <b>passa por todas as barras</b>, sem parar entre as notas. O piano sobe meio tom só <b>2 vezes</b>.</p>
+</section>
+
+<section class="cena centro" id="c4">
+  <div class="passo">Passo 3 de 3</div>
+  <h2>No agudo,<br><span>mais leve</span></h2>
+  <p class="sub">Deixe a voz ficar mais leve em vez de empurrar. Se ficar alto demais, pare e espere a descida.</p>
+  <div class="dica"><b>Faça depois da Escala de 5 notas,</b> com a voz já aquecida.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim } = V;
+const fim = V.duracao(29);
+const PADRAO = [0, 2, 4, 5, 7, 9, 11, 12, 14, 12, 11, 9, 7, 5, 4, 2, 0];
+const NOTA = .3;
+// teclado de Dó a Mi da oitava de cima (10 brancas)
+const BRANCAS = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16], PRETAS = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6], [13, 8], [15, 9]];
+const W = 100, teclas = new Map();
+BRANCAS.forEach((st, i) => teclas.set(st, V.novo('rect', $('teclas'), { x: i * W, y: 0, width: W - 6, height: 360, rx: 12, fill: '#EEF4F7' })));
+PRETAS.forEach(([st, i]) => teclas.set(st, V.novo('rect', $('teclas'), { x: i * W - 30, y: 0, width: 56, height: 220, rx: 8, fill: '#1B2A33' })));
+const GRAUS = [0, 2, 4, 5, 7, 9, 11, 12, 14];
+const numeros = GRAUS.map((st, i) => { const n = V.novo('text', $('numeros'), { x: BRANCAS.indexOf(st) * W + 47, y: 80, class: 'num' }); n.textContent = i + 1; return n; });
+const PRETA = new Set(PRETAS.map(([st]) => st));
+
+const TECLADO = 6.2;
+const REPS = [[15.2, 0], [20.9, 1]];
+const X = (t) => { const r = t < 20.6 ? 0 : 1; return 40 + r * 440 + (t - REPS[r][0]) / (17 * NOTA) * 410; };
+const Y = (st) => 610 - st * 36;
+for (let s = 0; s <= 15; s++) V.novo('line', $('grade3'), { x1: 0, x2: 900, y1: Y(s) + 9, y2: Y(s) + 9, stroke: '#1D2831', 'stroke-width': 1.5 });
+for (const [a, b] of REPS) PADRAO.forEach((st, i) => V.novo('rect', $('barras3'), { x: X(a + i * NOTA), y: Y(b + st) - 11, width: 410 / 17 - 2, height: 22, rx: 6, fill: '#33C2B4', 'fill-opacity': .5 }));
+const voz = REPS.map(() => V.novo('path', $('voz3'), { fill: 'none', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', stroke: '#3CCB7F' }));
+// a voz liga as notas: desliza rápido de uma para a outra
+const stVoz = (t, a, b) => { const k = (t - a) / NOTA, i = Math.min(16, Math.floor(k)), f = k - i; const prox = PADRAO[Math.min(16, i + 1)]; return b + PADRAO[i] + (f > .82 && i < 16 ? (prox - PADRAO[i]) * V.suave((f - .82) / .18) : 0); };
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 14);
+  $('c3').style.opacity = cena(t, 14, 26);
+  $('c4').style.opacity = V.ultima(t, 26);
+
+  const k = Math.floor((t - TECLADO) / NOTA);
+  const ativa = t >= TECLADO && k < 17 ? PADRAO[k] : null;
+  for (const [st, el] of teclas) el.setAttribute('fill', st === ativa ? '#4FD3C6' : PRETA.has(st) ? '#1B2A33' : '#EEF4F7');
+  numeros.forEach((n, i) => n.setAttribute('class', ativa === GRAUS[i] ? 'num f' : 'num'));
+  $('folego').style.opacity = entre(t, 4.5, 5) * (1 - entre(t, 11.5, 12)) ;
+  $('folego').innerHTML = t < TECLADO ? 'Respire antes…' : 'e cante tudo em <span>um fôlego só</span>';
+
+  let ponto = null;
+  REPS.forEach(([a, b], r) => {
+    const fimR = Math.min(t, a + 17 * NOTA - .05);
+    if (fimR <= a + .02) { voz[r].setAttribute('d', ''); return; }
+    let d = '';
+    for (let u = a + .01; u <= fimR; u += .015) d += (d ? 'L' : 'M') + X(u).toFixed(1) + ' ' + Y(stVoz(u, a, b)).toFixed(1);
+    voz[r].setAttribute('d', d);
+    if (t < a + 17 * NOTA) ponto = [X(fimR), Y(stVoz(fimR, a, b))];
+  });
+  $('ponto3').setAttribute('opacity', ponto ? 1 : 0);
+  if (ponto) { $('ponto3').setAttribute('cx', ponto[0]); $('ponto3').setAttribute('cy', ponto[1]); }
+  $('tom3').textContent = t >= 20.7 ? 'Dó sustenido maior · + meio tom' : 'Dó maior';
+  $('pct3').textContent = t >= 20.7 ? 'subiu ↑' : 'no tom';
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  const C4 = 261.63;
+  const rodada = (a, base, comVoz) => {
+    PADRAO.forEach((st, i) => S.piano(ctx, a + i * NOTA, V.nota2hz(base + st, C4), NOTA * 1.4, .18));
+    if (comVoz) S.voz(ctx, { ini: a + .03, fim: a + 17 * NOTA, hz: (u) => V.nota2hz(stVoz(a + u, a, base) , C4), forma: 'a', volume: .1, ataque: .06, soltura: .1, cents: 6 });
+  };
+  rodada(TECLADO, 0, false);
+  for (const [a, b] of REPS) rodada(a, b, true);
+};
+V.iniciar();
+</script>
+</body></html>

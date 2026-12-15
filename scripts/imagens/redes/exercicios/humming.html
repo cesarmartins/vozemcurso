@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- Vídeo do exercício "Humming: mmm no rosto" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs humming [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .grafico svg{display:block;width:100%;height:auto}
+  .eixo{font:600 26px Inter,sans-serif;fill:#7D8B96}
+  .som{position:absolute;font:800 110px Manrope,sans-serif;color:#F6B865;opacity:0}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Exercício de vibração</span>
+  <h1>Humming:<br><span>“mmm”</span> no rosto</h1>
+  <p class="sub">Levar a vibração da voz para a frente do rosto, com pouco esforço.</p>
+  <div class="fichas"><b>sem aparelho</b><b>2 minutos</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2 id="t2">Lábios fechados<br><span>de leve</span></h2></div>
+  <div id="rosto2" style="position:absolute;left:240px;top:420px"></div>
+  <svg id="dedo" style="position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0" viewBox="0 0 1080 1920">
+    <path d="M552 1000 L575 1190" stroke="#D9A07C" stroke-width="44" stroke-linecap="round"/><ellipse cx="548" cy="990" rx="24" ry="30" fill="#E8B48F"/><path d="M578 1200 L610 1300" stroke="#D9A07C" stroke-width="90" stroke-linecap="round"/>
+  </svg>
+  <div class="som" id="mmm" style="left:700px;top:1000px">mmm</div>
+  <div class="legenda" style="top:1430px">
+    <div id="l21"><i>1</i><span><b>Dentes separados</b> e língua solta, mesmo com a boca fechada.</span></div>
+    <div id="l22"><i>2</i><span><b>“mmm” numa nota confortável,</b> como quem concorda com alguém.</span></div>
+    <div id="l23"><i>3</i><span><b>Procure a vibração</b> nos lábios, no nariz e nas bochechas.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2 id="t3">Deslize do grave<br>ao <span>agudo</span></h2></div>
+  <div id="rosto3" style="position:absolute;left:330px;top:400px"></div>
+  <div class="cartao grafico" style="top:1300px"><div class="rot"><span id="fase3">mmm: grave → agudo → grave</span><b id="vogal3">mmm</b></div>
+    <svg viewBox="0 0 900 230"><text class="eixo" x="0" y="26">agudo</text><text class="eixo" x="0" y="222">grave</text>
+      <line x1="560" y1="20" x2="560" y2="220" stroke="#22303A" stroke-width="2"/>
+      <path id="linha3" fill="none" stroke="#3CCB7F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path id="linha3b" fill="none" stroke="#F6B865" stroke-width="7" stroke-linecap="round"/><circle id="ponto3" r="11" fill="#F6B865"/></svg></div>
+</section>
+
+<section class="cena centro" id="c4">
+  <h2>Vibração <span>na frente</span></h2>
+  <p class="sub">Se a vibração ficar só na garganta, sorria de leve e pense o som “na ponta do nariz”.</p>
+  <div class="dica"><b>No fim,</b> abra para “mmm-aaa” mantendo a vibração na frente do rosto.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim } = V;
+const fim = V.duracao(32);
+const r2 = V.rosto({ largura: 600 }); $('rosto2').append(r2.el); r2.boca('mmm');
+const r3 = V.rosto({ largura: 420 }); $('rosto3').append(r3.el); r3.boca('mmm');
+// pontos de vibração no rosto grande (escala 1,5) e no pequeno (1,05)
+const ALVOS = (x0, y0, k) => [[200, 360], [200, 288], [118, 318], [282, 318]].map(([x, y]) => [x0 + x * k, y0 + y * k]);
+const A2 = ALVOS(240, 420, 1.5), A3 = ALVOS(330, 400, 1.05);
+const forte = (l) => (l.forEach((c) => c.setAttribute('stroke-width', 7)), l);
+const ondas = A2.map(() => forte(V.ondas(3, V.ov, '#127A71')));
+const ondas3 = A3.map(() => forte(V.ondas(3, V.ov, '#127A71')));
+
+const HUM2 = [[6, 10.5], [11.5, 15]];
+const GLIDE = [18, 23.5], MA = [24.3, 27.6];
+const vib = (t, a, b) => (t >= a && t < b ? Math.min(entre(t, a, a + .25), 1 - entre(t, b - .25, b)) : 0);
+const alt = (t) => t >= GLIDE[0] && t < GLIDE[1] ? Math.sin(Math.PI * (t - GLIDE[0]) / (GLIDE[1] - GLIDE[0])) * 10 : t >= MA[0] && t < MA[1] ? 3 : null;
+const xDe = (t) => t < 24 ? 70 + (t - GLIDE[0]) / 5.5 * 470 : 590 + (t - MA[0]) / 3.3 * 290;
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 16.5);
+  ['l21', 'l22', 'l23'].forEach((id, i) => { const o = entre(t, 4.2 + i * 1.6, 4.6 + i * 1.6); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  $('t2').innerHTML = t < 11.2 ? 'Lábios fechados<br><span>de leve</span>' : 'Dedo nos lábios<br>para <span>sentir</span>';
+  $('dedo').style.opacity = entre(t, 11, 11.6);
+  const f2 = Math.max(...HUM2.map(([a, b]) => vib(t, a, b)));
+  A2.forEach(([x, y], i) => V.pintarOndas(ondas[i], x, y, t + i * .2, f2 * (i === 0 ? 1 : .75) * $('c2').style.opacity, i === 0 ? 110 : 80, 1.4));
+  $('mmm').style.opacity = vib(t, 6, 10.5);
+  $('mmm').style.transform = `translate(${Math.sin(t * 50) * 3}px, ${Math.cos(t * 41) * 2}px)`;
+
+  $('c3').style.opacity = cena(t, 16.5, 28.5);
+  $('c4').style.opacity = V.ultima(t, 28.5);
+  const emA = t >= MA[0] + 1.2 && t < MA[1];
+  r3.boca(emA ? 'a' : 'mmm');
+  $('vogal3').textContent = t < MA[0] ? 'mmm' : emA ? 'aaa' : 'mmm…';
+  $('fase3').textContent = t < 24 ? 'mmm: grave → agudo → grave' : 'Abra: mmm → aaa';
+  $('t3').innerHTML = t < 24 ? 'Deslize do grave<br>ao <span>agudo</span>' : 'Abra para<br><span>“mmm-aaa”</span>';
+  const f3 = Math.max(vib(t, GLIDE[0], GLIDE[1]), vib(t, MA[0], MA[1]));
+  A3.forEach(([x, y], i) => V.pintarOndas(ondas3[i], x, y, t + i * .2, f3 * (i === 0 ? 1 : .75) * $('c3').style.opacity, i === 0 ? 80 : 60, 1.4));
+  let d = '', d2 = '';
+  for (let u = GLIDE[0]; u <= Math.min(t, GLIDE[1]); u += .03) d += (d ? 'L' : 'M') + xDe(u).toFixed(1) + ' ' + (200 - alt(u) * 17).toFixed(1);
+  for (let u = MA[0]; u <= Math.min(t, MA[1]); u += .03) d2 += (d2 ? 'L' : 'M') + xDe(u).toFixed(1) + ' ' + (200 - alt(u) * 17).toFixed(1);
+  $('linha3').setAttribute('d', d); $('linha3b').setAttribute('d', d2);
+  const h = alt(t);
+  $('ponto3').setAttribute('opacity', h === null ? 0 : 1);
+  if (h !== null) { $('ponto3').setAttribute('cx', xDe(t)); $('ponto3').setAttribute('cy', 200 - h * 17); }
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  const hum = (ini, fim, hz, forma = 'u') => S.voz(ctx, { ini, fim, hz, forma, volume: .28, ataque: .2, soltura: .25, cents: 8 });
+  hum(6, 10.5, 196); hum(11.5, 15, 196);
+  hum(GLIDE[0], GLIDE[1], (u) => V.nota2hz(Math.sin(Math.PI * u / 5.5) * 10, 174.6));
+  hum(MA[0], MA[0] + 1.25, V.nota2hz(3, 174.6));
+  hum(MA[0] + 1.2, MA[1], V.nota2hz(3, 174.6), 'a');
+};
+V.iniciar();
+</script>
+</body></html>

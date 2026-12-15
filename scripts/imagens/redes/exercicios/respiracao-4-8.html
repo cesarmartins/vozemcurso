@@ -1,0 +1,126 @@
+<!doctype html>
+<!-- Vídeo do exercício "Inspira em 4, solta em 8" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs respiracao-4-8 [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .contas{display:flex;gap:14px;margin-top:14px}
+  .contas i{flex:1;height:84px;border-radius:20px;border:3px solid #2A3A45;display:grid;place-items:center;font:800 40px Manrope,sans-serif;font-style:normal;color:#5D6D78}
+  .contas.in i.f{background:#4FD3C6;border-color:#4FD3C6;color:#06201D}
+  .contas.out i.f{background:#F6B865;border-color:#F6B865;color:#2A1A00}
+  .cartao .rot{margin:22px 0 0}
+  .cartao .rot:first-child{margin-top:0}
+  .estado{position:absolute;left:90px;top:1180px;font:800 64px Manrope,sans-serif;color:#4FD3C6}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Controle respiratório</span>
+  <h1>Inspira em 4,<br><span>solta em 8</span></h1>
+  <p class="sub">Encher sem pressa e soltar o ar devagar, por igual.</p>
+  <div class="fichas"><b>6 respirações</b><b>2 minutos</b><b>sem aparelho</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2>Mãos nas <span>costelas</span></h2></div>
+  <svg style="position:absolute;left:190px;top:400px;width:700px" viewBox="0 0 600 720">
+    <circle cx="300" cy="70" r="62" fill="#E8B48F"/><path d="M238 64 C238 20 270 4 300 4 C330 4 362 20 362 64 C340 44 320 40 300 40 C280 40 260 44 238 64 Z" fill="#3A2A22"/>
+    <rect x="276" y="120" width="48" height="50" fill="#D9A07C"/>
+    <path id="torso2" fill="#2BB3A6"/>
+    <g id="costelas2" stroke="#1F8F85" stroke-width="5" fill="none" stroke-linecap="round"></g>
+    <g id="setas2" fill="#F6B865"></g>
+    <circle id="maoE" r="30" fill="#E8B48F"/><circle id="maoD" r="30" fill="#E8B48F"/>
+    <path id="bracoE" stroke="#E8B48F" stroke-width="40" stroke-linecap="round" fill="none"/><path id="bracoD" stroke="#E8B48F" stroke-width="40" stroke-linecap="round" fill="none"/>
+  </svg>
+  <div class="estado" id="estado2"></div>
+  <div class="legenda" style="top:1300px">
+    <div id="l21"><i>1</i><span><b>Mãos nas laterais,</b> logo acima da cintura.</span></div>
+    <div id="l22"><i>2</i><span><b>Ao inspirar, as costelas empurram as mãos</b> para os lados e a barriga vai para a frente.</span></div>
+    <div id="l23"><i>3</i><span><b>Ombros parados</b> o tempo todo.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2 id="titulo3">Inspire pelo nariz</h2></div>
+  <div class="cartao" style="top:1530px">
+    <div class="rot"><span>Inspire</span><b>4 tempos</b></div><div class="contas in" id="in"><i>1</i><i>2</i><i>3</i><i>4</i></div>
+    <div class="rot"><span>Solte em “fff”</span><b style="color:#F6B865">8 tempos</b></div><div class="contas out" id="out"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></div>
+  </div>
+</section>
+
+<section class="cena centro" id="c4">
+  <div class="passo">Passo 3 de 3</div>
+  <h2>Ficou fácil?<br>Solte em <span>10 ou 12</span></h2>
+  <p class="sub">Faça 6 respirações. Conte num ritmo calmo, cerca de um tempo por segundo, sem deixar as costelas caírem de uma vez.</p>
+  <div class="dica"><b>Atenção:</b> se sentir tontura, pare e respire normalmente.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim, tela, mix } = V;
+const fim = V.duracao(31.5);
+const Q = { x: -92, y: 330, s: 2.2 };
+const em = (x, y) => tela(Q, x, y);
+const fig = V.figura(); fig.enquadrar(Q);
+
+// tronco de frente: e = 0 (vazio) a 1 (cheio)
+const cost = Array.from({ length: 5 }, () => V.novo('path', $('costelas2')));
+const setas = [V.novo('path', $('setas2')), V.novo('path', $('setas2'))];
+function torso(e) {
+  const r = 180 + 62 * e, b = 150 + 14 * e;
+  $('torso2').setAttribute('d', `M300 160 L${300 - 210} 196 C${300 - 228} 220 ${300 - r} 260 ${300 - r} 380 C${300 - r} 470 ${300 - b - 20} 560 ${300 - b} 700 L${300 + b} 700 C${300 + b + 20} 560 ${300 + r} 470 ${300 + r} 380 C${300 + r} 260 ${300 + 228} 220 ${300 + 210} 196 Z`);
+  cost.forEach((c, i) => { const y = 270 + i * 34, w = r - 40 - i * 6; c.setAttribute('d', `M${300 - w} ${y + 30} Q300 ${y - 20} ${300 + w} ${y + 30}`); });
+  const yM = 440, xE = 300 - r - 8, xD = 300 + r + 8;
+  $('maoE').setAttribute('cx', xE); $('maoE').setAttribute('cy', yM); $('maoD').setAttribute('cx', xD); $('maoD').setAttribute('cy', yM);
+  $('bracoE').setAttribute('d', `M${300 - 205} 210 L${xE - 70} 380 L${xE} ${yM}`); $('bracoD').setAttribute('d', `M${300 + 205} 210 L${xD + 70} 380 L${xD} ${yM}`);
+}
+function respiro(t, ini, inspira, solta) {
+  if (t < ini) return { e: 0, fase: '' };
+  if (t < ini + inspira) return { e: V.suave((t - ini) / inspira), fase: 'in' };
+  if (t < ini + inspira + solta) return { e: 1 - (t - ini - inspira) / solta * .85, fase: 'out' };
+  return { e: .15, fase: '' };
+}
+V.nota([11, 16.2], 12.3, () => em(276, 150), 470, 'Pelo nariz');
+V.nota([11, 27], 16.6, () => em(270, 181), 470, 'Solte em “fff”', 'leve e contínuo');
+V.nota([11, 27], 13.3, () => em(205, 400), 960, 'Costelas abrem', 'e empurram a mão');
+const ar = V.particulas(60);
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 11);
+  ['l21', 'l22', 'l23'].forEach((id, i) => { const o = entre(t, 4.2 + i * 1.6, 4.6 + i * 1.6); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  const r2 = respiro(t, 4.5, 2.5, 3);
+  torso(r2.e);
+  $('estado2').textContent = r2.fase === 'in' ? 'inspira…' : r2.fase === 'out' ? 'solta…' : '';
+  $('estado2').style.color = r2.fase === 'out' ? '#F6B865' : '#4FD3C6';
+  const k = r2.fase === 'in' ? 1 : 0;
+  setas.forEach((s, i) => { const x = i ? 300 + 180 + 62 * r2.e + 50 : 300 - 180 - 62 * r2.e - 50, d = i ? 1 : -1; s.setAttribute('d', `M${x} 360 l${d * 40} 0 l0 -18 l${d * 30} 28 l${-d * 30} 28 l0 -18 l${-d * 40} 0 Z`); s.setAttribute('opacity', k); });
+
+  $('c3').style.opacity = cena(t, 11, 27);
+  fig.el.style.opacity = cena(t, 11, 27);
+  $('c4').style.opacity = V.ultima(t, 27);
+  const r3 = respiro(t, 12, 4, 8);
+  fig.tronco(t < 12 ? 0 : r3.e);
+  fig.braco([150, 412], [212 + 12 * r3.e, 404]);
+  fig.boca(r3.fase === 'out' ? 'sss' : 'fechada');
+  $('titulo3').innerHTML = t >= 16 ? 'Solte em <span>“fff”</span>' : 'Inspire pelo nariz';
+  [...$('in').children].forEach((el, i) => el.className = t >= 12 + i ? 'f' : '');
+  [...$('out').children].forEach((el, i) => el.className = t >= 16 + i ? 'f' : '');
+  const [mx, my] = em(268, 181);
+  const forca = r3.fase === 'out' ? cena(t, 16, 24) : 0;
+  ar.forEach((c, i) => {
+    const u = (t * 1.1 + i / ar.length) % 1;
+    c.setAttribute('cx', mx + 14 + u * 380); c.setAttribute('cy', my + (V.sorte(i) - .5) * 120 * u * u);
+    c.setAttribute('r', 2.5 + 4 * V.sorte(i + 3) * (.4 + u)); c.setAttribute('opacity', forca * (1 - u) * .8);
+  });
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  S.ruido(ctx, { ini: 4.5, fim: 7, hp: 200, lp: 1300, volume: .22, ataque: .8, soltura: .5 });
+  S.ruido(ctx, { ini: 7, fim: 10, hp: 1500, lp: 7000, volume: .08, ataque: .2, soltura: .5 });
+  S.ruido(ctx, { ini: 12, fim: 16, hp: 200, lp: 1300, volume: .22, ataque: 1, soltura: .6 });
+  S.ruido(ctx, { ini: 16, fim: 24, hp: 1500, lp: 7000, volume: .1, ataque: .2, soltura: .5 });
+  for (let i = 0; i < 4; i++) S.clique(ctx, 12 + i, 1046, .18);
+  for (let i = 0; i < 8; i++) S.clique(ctx, 16 + i, 784, .18);
+};
+V.iniciar();
+</script>
+</body></html>

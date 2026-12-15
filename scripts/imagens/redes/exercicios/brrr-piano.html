@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- Vídeo do exercício "Brrr com o piano" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs brrr-piano [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .grafico svg{display:block;width:100%;height:auto}
+  .num{font:800 54px Manrope,sans-serif;fill:#5D6D78;text-anchor:middle}
+  .num.f{fill:#F6B865}
+  .leg{font:600 40px/1.4 Inter,sans-serif;color:#AEBBC5}
+  .leg b{color:#3CCB7F}
+  .brrr{position:absolute;font:800 100px Manrope,sans-serif;color:#F6B865;opacity:0}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Vibração com piano</span>
+  <h1>Brrr com<br>o <span>piano</span></h1>
+  <p class="sub">Afinar o arpejo com os lábios vibrando, sem esforço na garganta.</p>
+  <div class="fichas"><b>com piano</b><b>use fones</b><b>1 minuto</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2>Ouça o arpejo<br><span>1-3-5-3-1</span></h2></div>
+  <svg style="position:absolute;left:60px;top:560px;width:960px" viewBox="0 0 960 520">
+    <g id="numeros"></g><g id="teclas" transform="translate(0 120)"></g>
+  </svg>
+  <p class="sub" style="position:absolute;left:90px;right:90px;top:1180px;text-align:center">Use fones de ouvido: assim o microfone ouve só a sua voz.</p>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2>Cante junto<br>em <span>“brrr”</span></h2></div>
+  <div id="rosto3" style="position:absolute;left:240px;top:420px"></div>
+  <div class="brrr" id="brrr3" style="left:640px;top:1040px">brrr</div>
+  <div class="legenda" style="top:1300px">
+    <div id="l31"><i>1</i><span><b>Lábios vibrando do começo ao fim</b> de cada arpejo.</span></div>
+    <div id="l32"><i>2</i><span><b>Travou?</b> Apoie os dedos nas bochechas e empurre de leve para cima.</span></div>
+  </div>
+</section>
+
+<section class="cena" id="c4"><div class="topo"><div class="passo">Passo 3 de 3</div><h2>Olhe o <span>gráfico</span></h2></div>
+  <div class="cartao grafico" style="top:470px"><div class="rot"><span id="tom4">Dó maior</span><b id="pct4">no tom</b></div>
+    <svg viewBox="0 0 900 640"><g id="grade4"></g><g id="barras4"></g><g id="voz4"></g><circle id="ponto4" r="12" fill="#F6B865"/></svg></div>
+  <p class="leg" style="position:absolute;left:90px;right:90px;top:1320px">Mesmo com “brrr”, <b>a linha da voz fica em cima das barras</b>. A cada repetição o piano sobe meio tom.</p>
+</section>
+
+<section class="cena centro" id="c5">
+  <h2>Garganta <span>solta</span></h2>
+  <p class="sub">Quem faz o trabalho são os lábios e o ar. Se precisar soprar forte para vibrar, solte mais os lábios.</p>
+  <div class="dica"><b>Dica:</b> no agudo, deixe o “brrr” mais leve em vez de empurrar.</div>
+</section>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim } = V;
+const fim = V.duracao(31);
+const PADRAO = [0, 4, 7, 4, 0];
+const NOTA = .55;
+const BRANCAS = [0, 2, 4, 5, 7, 9, 11, 12], PRETAS = [[1, 1], [3, 2], [6, 4], [8, 5], [10, 6]];
+const W = 120, teclas = new Map();
+BRANCAS.forEach((st, i) => teclas.set(st, V.novo('rect', $('teclas'), { x: i * W, y: 0, width: W - 6, height: 380, rx: 12, fill: '#EEF4F7' })));
+PRETAS.forEach(([st, i]) => teclas.set(st, V.novo('rect', $('teclas'), { x: i * W - 36, y: 0, width: 66, height: 230, rx: 8, fill: '#1B2A33' })));
+const GRAUS = [[0, '1'], [4, '3'], [7, '5']];
+const numeros = GRAUS.map(([st, r]) => { const n = V.novo('text', $('numeros'), { x: BRANCAS.indexOf(st) * W + 57, y: 80, class: 'num' }); n.textContent = r; return n; });
+
+const r3 = V.rosto({ largura: 600 }); $('rosto3').append(r3.el); r3.boca('brrr');
+
+// trechos: piano sozinho (passo 1), brrr com o piano (passo 2) e gráfico (passo 3)
+const SO_PIANO = [5, 8.5], CANTO = [[11.5, 0], [14.6, 1]], REPS = [[20.4, 0], [23.6, 1]];
+const X = (t) => { const r = t < 23.2 ? 0 : 1; return 70 + r * 430 + (t - REPS[r][0]) / (5 * NOTA) * 370; };
+const Y = (st) => 600 - st * 62;
+for (let s = 0; s <= 8; s++) V.novo('line', $('grade4'), { x1: 0, x2: 900, y1: Y(s) + 12, y2: Y(s) + 12, stroke: '#1D2831', 'stroke-width': 1.5 });
+for (const [a, b] of REPS) PADRAO.forEach((st, i) => V.novo('rect', $('barras4'), { x: X(a + i * NOTA), y: Y(b + st) - 15, width: 370 / 5 - 3, height: 30, rx: 7, fill: '#33C2B4', 'fill-opacity': .32 }));
+const vozSeg = [];
+for (const [a, b] of REPS) PADRAO.forEach((st, i) => vozSeg.push({ ini: a + i * NOTA, st: b + st, el: V.novo('path', $('voz4'), { fill: 'none', 'stroke-width': 8, 'stroke-linecap': 'round', stroke: '#3CCB7F' }) }));
+const emCanto = (t) => [...CANTO, ...REPS].some(([a]) => t >= a && t < a + 5 * NOTA);
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 10);
+  $('c3').style.opacity = cena(t, 10, 19);
+  ['l31', 'l32'].forEach((id, i) => { const o = entre(t, 11 + i * 3, 11.4 + i * 3); $(id).style.opacity = o; $(id).style.transform = `translateY(${(1 - o) * 24}px)`; });
+  $('c4').style.opacity = cena(t, 19, 27);
+  $('c5').style.opacity = V.ultima(t, 27);
+
+  const k = Math.floor((t - SO_PIANO[0]) / NOTA);
+  const ativa = t >= SO_PIANO[0] && k < 5 ? PADRAO[k] : null;
+  for (const [st, el] of teclas) el.setAttribute('fill', st === ativa ? '#4FD3C6' : [1, 3, 6, 8, 10].includes(st) ? '#1B2A33' : '#EEF4F7');
+  numeros.forEach((n, i) => n.setAttribute('class', ativa === GRAUS[i][0] ? 'num f' : 'num'));
+
+  const forca = emCanto(t) ? 1 : 0;
+  r3.vibrar(t, forca); r3.dedos(t >= 14);
+  $('brrr3').style.opacity = forca * $('c3').style.opacity;
+  $('brrr3').style.transform = `translate(${Math.sin(t * 50) * 4}px, ${Math.cos(t * 43) * 3}px)`;
+
+  let ponto = null;
+  for (const s of vozSeg) {
+    const fimSeg = Math.min(t, s.ini + NOTA - .05);
+    if (fimSeg <= s.ini + .02) { s.el.setAttribute('d', ''); continue; }
+    let d = '';
+    for (let u = s.ini + .01; u <= fimSeg; u += .02) d += (d ? 'L' : 'M') + X(u).toFixed(1) + ' ' + (Y(s.st) + Math.sin(u * 60) * 2.5).toFixed(1);
+    s.el.setAttribute('d', d);
+    if (t < s.ini + NOTA) ponto = [X(fimSeg), Y(s.st)];
+  }
+  $('ponto4').setAttribute('opacity', ponto ? 1 : 0);
+  if (ponto) { $('ponto4').setAttribute('cx', ponto[0]); $('ponto4').setAttribute('cy', ponto[1]); }
+  $('tom4').textContent = t >= 23.3 ? 'Dó sustenido maior · + meio tom' : 'Dó maior';
+  $('pct4').textContent = t >= 23.3 ? 'subiu ↑' : 'no tom';
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  const C3 = 130.81;
+  const rodada = (a, base, voz) => PADRAO.forEach((st, i) => {
+    S.piano(ctx, a + i * NOTA, V.nota2hz(base + st, C3 * 2), NOTA, .2);
+    if (voz) {
+      S.voz(ctx, { ini: a + i * NOTA + .02, fim: a + (i + 1) * NOTA, hz: V.nota2hz(base + st, 174.6), forma: 'u', volume: .22, am: { hz: 27, prof: .85 }, ataque: .04, soltura: .04, cents: 6 });
+      S.ruido(ctx, { ini: a + i * NOTA + .02, fim: a + (i + 1) * NOTA, hp: 300, lp: 2500, volume: .04, am: { hz: 27, prof: .9 }, ataque: .04, soltura: .04 });
+    }
+  });
+  rodada(SO_PIANO[0], 5, false);
+  for (const [a, b] of [...CANTO, ...REPS]) rodada(a, 5 + b, true);
+};
+V.iniciar();
+</script>
+</body></html>

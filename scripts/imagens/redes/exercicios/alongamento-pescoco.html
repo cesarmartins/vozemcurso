@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- Vídeo do exercício "Alongamento de pescoço e ombros" (src/treino/padroes.ts). Gerar: node scripts/imagens/redes/gravar-exercicio.mjs alongamento-pescoco [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  #corpo{position:absolute;left:140px;top:380px;width:800px}
+  .relogio{position:absolute;right:90px;top:170px;width:200px;height:200px}
+  .relogio text{font:800 54px Manrope,sans-serif;fill:#F2F6F8;text-anchor:middle}
+  .relogio .peq{font:600 24px Inter,sans-serif;fill:#9FB0BC}
+  .rotulo{position:absolute;left:90px;right:90px;top:1460px}
+  .nao{position:absolute;left:90px;right:90px;top:430px;display:flex;justify-content:center}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Pós-show</span>
+  <h1>Alongamento<br>de <span>pescoço e ombros</span></h1>
+  <p class="sub">Soltar a tensão que vai para o pescoço e os ombros ao cantar.</p>
+  <div class="fichas"><b>sem aparelho</b><b>2 minutos</b></div>
+</section>
+
+<section class="cena" id="cA"><div class="topo"><div class="passo" id="passo"></div><h2 id="titulo"></h2></div>
+  <svg class="relogio" id="relogio" viewBox="0 0 200 200"><circle cx="100" cy="100" r="86" fill="none" stroke="#22303A" stroke-width="14"/>
+    <circle id="arco" cx="100" cy="100" r="86" fill="none" stroke="#4FD3C6" stroke-width="14" stroke-linecap="round" transform="rotate(-90 100 100)" stroke-dasharray="540.4" stroke-dashoffset="540.4"/>
+    <text x="100" y="110" id="seg">15 s</text><text class="peq" x="100" y="146">segure</text></svg>
+  <div class="legenda rotulo" id="leg"></div>
+</section>
+
+<section class="cena centro" id="cF">
+  <svg viewBox="0 0 200 200" style="width:220px;margin-bottom:30px"><circle cx="100" cy="100" r="80" fill="none" stroke="#E5675A" stroke-width="12"/><path d="M60 60 L140 140" stroke="#E5675A" stroke-width="12" stroke-linecap="round"/>
+    <path d="M100 40 A60 60 0 1 1 46 74" fill="none" stroke="#9FB0BC" stroke-width="8" stroke-linecap="round"/><path d="M38 60 L46 76 L62 70" fill="none" stroke="#9FB0BC" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <h2>Devagar e <span>sem forçar</span></h2>
+  <p class="sub">Não gire a cabeça em círculos completos. Pare se sentir dor ou tontura.</p>
+  <div class="dica"><b>Respire devagar</b> durante todo o alongamento.</div>
+</section>
+
+<svg id="corpo" viewBox="0 0 800 1000">
+  <path id="tronco" fill="#2BB3A6"/>
+  <path id="decote" fill="none" stroke="#1F8F85" stroke-width="6"/>
+  <rect id="pescoco" x="352" width="96" height="150" fill="#D9A07C"/>
+  <g id="cabeca">
+    <ellipse cx="400" cy="250" rx="140" ry="160" fill="#3A2A22"/>
+    <ellipse cx="268" cy="300" rx="20" ry="32" fill="#D9A07C"/><ellipse cx="532" cy="300" rx="20" ry="32" fill="#D9A07C"/>
+    <ellipse cx="400" cy="300" rx="128" ry="150" fill="#E8B48F"/>
+    <path id="franja" d="M272 250 C272 160 330 128 400 128 C470 128 528 160 528 250 C510 200 465 184 400 186 C335 184 290 200 272 250 Z" fill="#3A2A22"/>
+    <g id="face">
+      <path d="M338 286 Q352 294 366 286 M434 286 Q448 294 462 286" stroke="#1B2A33" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <path d="M400 290 C397 312 389 328 388 338 Q400 345 412 338 C411 328 403 312 400 290" fill="#D9A07C"/>
+      <path d="M374 378 Q400 390 426 378" stroke="#9C4F4F" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <ellipse cx="330" cy="344" rx="26" ry="15" fill="#F09A80" fill-opacity=".45"/><ellipse cx="470" cy="344" rx="26" ry="15" fill="#F09A80" fill-opacity=".45"/>
+    </g>
+  </g>
+  <g id="setas" fill="none" stroke="#F6B865" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim } = V;
+const fim = V.duracao(36);
+const ESC = 800 / 800; // a figura ocupa 800 px na tela
+
+// ombros: s = 0 (soltos) a 1 (nas orelhas); rot = fase do giro para trás
+function corpo(s, rot = null) {
+  let dy = -s * 120, dx = 0;
+  if (rot !== null) { dy = -Math.max(0, Math.sin(rot)) * 80 - 14 * Math.cos(rot); dx = Math.cos(rot) * 14; }
+  const yO = 640 + dy;
+  $('tronco').setAttribute('d', `M352 ${540 + dy * .3} L${150 - dx} ${yO} C${80 - dx} ${yO + 20} ${60 - dx} ${yO + 90} ${60 - dx} ${yO + 180} L60 1000 L740 1000 L${740 + dx} ${yO + 180} C${740 + dx} ${yO + 90} ${720 + dx} ${yO + 20} ${650 + dx} ${yO} L448 ${540 + dy * .3} Z`);
+  $('decote').setAttribute('d', `M352 ${560 + dy * .3} Q400 ${620 + dy * .3} 448 ${560 + dy * .3}`);
+  $('pescoco').setAttribute('y', 420 + dy * .15);
+}
+// cabeça: inclinação lateral (graus) e queixo para baixo (0 a 1)
+function cabeca(lado, queixo) {
+  $('cabeca').setAttribute('transform', `rotate(${lado} 400 560) translate(0 ${queixo * 60})`);
+  $('pescoco').setAttribute('transform', `rotate(${lado} 400 560)`);
+  $('franja').setAttribute('transform', `translate(0 ${queixo * 22})`);
+  $('face').setAttribute('transform', `translate(0 ${queixo * 50}) scale(1 ${1 - queixo * .12})`);
+  $('face').style.transformOrigin = '400px 300px';
+}
+const seta = V.novo('path', $('setas')), ponta = V.novo('path', $('setas'));
+
+const CENAS = [
+  { ini: 3.5, fim: 9, passo: 'Passo 1 de 4', titulo: 'Orelha em direção<br>ao <span>ombro</span>', leg: [['1', '<b>Coluna alongada</b>, sentado ou em pé.'], ['2', '<b>Incline a cabeça para o lado</b> e fique 15 segundos. Sem levantar o ombro.']], segura: [5, 8.5] },
+  { ini: 9, fim: 14, passo: 'Passo 1 de 4', titulo: 'Agora o<br><span>outro lado</span>', leg: [['✓', '<b>Mais 15 segundos</b>, respirando devagar.']], segura: [10.2, 13.6] },
+  { ini: 14, fim: 19.5, passo: 'Passo 2 de 4', titulo: 'Queixo em direção<br>ao <span>peito</span>', leg: [['✓', '<b>Leve o queixo devagar</b> em direção ao peito e fique 15 segundos.']], segura: [15.4, 19] },
+  { ini: 19.5, fim: 26.5, passo: 'Passo 3 de 4', titulo: 'Sobe os ombros…<br>e <span>solta</span>', leg: [['1', '<b>Ombros em direção às orelhas,</b> segure 2 segundos.'], ['2', '<b>Solte de uma vez.</b> Faça 5 vezes.']] },
+  { ini: 26.5, fim: 32, passo: 'Passo 4 de 4', titulo: 'Gire os ombros<br>para <span>trás</span>', leg: [['↻', '<b>Círculos grandes e lentos</b> com os ombros, para trás.']] },
+];
+let atual = -1;
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  const viz = cena(t, 3.5, 32);
+  $('cA').style.opacity = viz; $('corpo').style.opacity = viz;
+  $('cF').style.opacity = V.ultima(t, 32);
+  const i = CENAS.findLastIndex((c) => t >= c.ini);
+  if (i !== atual && i >= 0) {
+    atual = i; const c = CENAS[i];
+    $('titulo').innerHTML = c.titulo; $('passo').textContent = c.passo;
+    $('leg').innerHTML = c.leg.map(([n, s]) => `<div><i>${n}</i><span>${s}</span></div>`).join('');
+  }
+  const c = CENAS[Math.max(0, i)];
+  [...$('leg').children].forEach((el, k) => { const o = entre(t, c.ini + .4 + k * 1.4, c.ini + .8 + k * 1.4); el.style.opacity = o; el.style.transform = `translateY(${(1 - o) * 24}px)`; });
+  // relógio de 15 s (o vídeo mostra a contagem acelerada)
+  const seg = c.segura;
+  $('relogio').style.opacity = seg ? entre(t, c.ini, c.ini + .4) * (1 - entre(t, c.fim - .4, c.fim)) : 0;
+  if (seg) { const u = lim((t - seg[0]) / (seg[1] - seg[0])); $('arco').setAttribute('stroke-dashoffset', 540.4 * (1 - u)); $('seg').textContent = `${Math.round(15 * (1 - u))} s`; }
+
+  // movimento
+  let lado = 0, queixo = 0, s = 0, rot = null;
+  if (t < 9) lado = 24 * V.suave(lim((t - 4.2) / .8)) * (1 - V.suave(lim((t - 8.5) / .5)));
+  else if (t < 14) lado = -24 * V.suave(lim((t - 9.4) / .8)) * (1 - V.suave(lim((t - 13.5) / .5)));
+  else if (t < 19.5) queixo = V.suave(lim((t - 14.6) / .8)) * (1 - V.suave(lim((t - 19) / .5)));
+  else if (t < 26.5) { const u = (t - 20.5) % 2.4; s = t < 20.5 ? 0 : u < .4 ? V.suave(u / .4) : u < 1.6 ? 1 : u < 1.75 ? 1 - (u - 1.6) / .15 : 0; }
+  else rot = (t - 27) * 2.4;
+  cabeca(lado, queixo); corpo(s, rot);
+  // seta indicando o movimento
+  let d = '', p = '', so = 0;
+  if (t >= 4 && t < 14) { const dir = t < 9 ? 1 : -1; d = `M${400 + dir * 40} 70 A 200 200 0 0 ${dir > 0 ? 1 : 0} ${400 + dir * 200} 160`; p = `M${400 + dir * 172} 140 L${400 + dir * 202} 162 L${400 + dir * 210} 126`; so = 1; }
+  else if (t >= 14 && t < 19.5) { d = 'M620 300 L620 460'; p = 'M596 434 L620 462 L644 434'; so = 1; }
+  else if (t >= 19.5 && t < 26.5) { const up = s > .05 && s < .99 ? 1 : s >= .99 ? 1 : 0; d = s > .05 ? 'M100 640 L100 520' : 'M100 520 L100 640'; p = s > .05 ? 'M76 546 L100 518 L124 546' : 'M76 614 L100 642 L124 614'; so = t >= 20.3 ? .9 : 0; }
+  else if (t >= 26.5) { d = 'M60 520 A 60 60 0 1 1 120 580'; p = 'M98 560 L122 582 L96 600'; so = .9; }
+  seta.setAttribute('d', d); ponta.setAttribute('d', p);
+  $('setas').setAttribute('opacity', so * viz);
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => { S.calmo(ctx, 0, 36, 3.2, .05); };
+V.iniciar();
+</script>
+</body></html>

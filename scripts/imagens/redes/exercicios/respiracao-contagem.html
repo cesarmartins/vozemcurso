@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- Vídeo do exercício "Contagem em um fôlego" (src/treino/padroes.ts). A voz é a Luciana do macOS (window.FALAS).
+     Gerar: node scripts/imagens/redes/gravar-exercicio.mjs respiracao-contagem [--app] -->
+<html lang="pt-BR"><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=JetBrains+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+  .numero{position:absolute;font:800 120px Manrope,sans-serif;color:#F2F6F8;opacity:0}
+  .tanque{height:56px;border-radius:16px;background:#22303A;overflow:hidden}
+  .tanque i{display:block;height:100%;background:linear-gradient(90deg,#4FD3C6,#3CCB7F)}
+  .nivel{display:flex;gap:10px;margin-top:18px}
+  .nivel i{flex:1;height:30px;border-radius:8px;background:#22303A}
+  .nivel i.f{background:#4FD3C6}
+  .anot{position:absolute;left:90px;right:90px;top:520px;padding:40px 44px;border-radius:36px;background:#16222B;border:1px solid #22303A;font:600 46px/1.4 Inter,sans-serif;color:#E3EAEF}
+  .anot b{font:800 120px Manrope,sans-serif;color:#F6B865;display:block}
+</style></head><body>
+
+<section class="cena centro" id="c1">
+  <span class="etiqueta">Controle respiratório</span>
+  <h1>Contagem<br>em <span>um fôlego</span></h1>
+  <p class="sub">Usar o ar aos poucos enquanto fala, como no canto.</p>
+  <div class="fichas"><b>4 vezes</b><b>2 minutos</b></div>
+</section>
+
+<section class="cena" id="c2"><div class="topo"><div class="passo">Passo 1 de 3</div><h2 id="t2">Inspire em <span>4 tempos</span></h2></div>
+  <div class="cartao" style="top:1600px"><div class="rot"><span>Ar</span><b id="estadoAr">enchendo</b></div><div class="tanque"><i id="tanque"></i></div>
+    <div class="rot" style="margin:22px 0 0"><span>Tamanho da voz</span><b>sempre igual</b></div><div class="nivel" id="nivel"></div></div>
+</section>
+
+<section class="cena" id="c3"><div class="topo"><div class="passo">Passo 2 de 3</div><h2>Pare <span>antes</span><br>de faltar ar</h2></div>
+  <div class="anot" id="anot"><span>Hoje cheguei até</span><b>12</b><span>Na próxima, tente ir um pouco mais longe, sem acelerar.</span></div>
+</section>
+
+<section class="cena centro" id="c4">
+  <div class="passo">Passo 3 de 3</div>
+  <h2>Dose o ar,<br><span>não bata recorde</span></h2>
+  <p class="sub">A voz do último número tem que soar igual à do primeiro. Se ficou fraca ou apertada no fim, pare antes na próxima.</p>
+  <div class="dica"><b>Faça 4 vezes,</b> respirando normalmente entre uma e outra.</div>
+</section>
+
+<div id="nums"></div>
+<script src="base.js"></script>
+<script>
+const { $, entre, cena, lim, tela } = V;
+const fim = V.duracao(30);
+const Q = { x: -92, y: 330, s: 2.2 };
+const em = (x, y) => tela(Q, x, y);
+const fig = V.figura(); fig.enquadrar(Q);
+
+const NOMES = ['um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze'];
+const INI = 9, PASSO = .72;
+const tempos = NOMES.map((_, i) => INI + i * PASSO);
+window.FALAS = NOMES.map((n, i) => ({ t: tempos[i], texto: n, taxa: 165 }));
+const nums = NOMES.map((_, i) => { const d = document.createElement('div'); d.className = 'numero'; d.textContent = i + 1; $('nums').append(d); return d; });
+const nivel = Array.from({ length: 12 }, () => { const i = document.createElement('i'); $('nivel').append(i); return i; });
+V.nota([3.5, 8.6], 4.6, () => em(276, 150), 520, 'Pelo nariz,', 'abrindo as costelas');
+V.nota([3.5, 17.5], 9.4, () => em(270, 181), 900, 'Tom confortável,', 'sem pressa');
+
+window.quadro = (t) => {
+  $('c1').style.opacity = cena(t, -1, 3.5);
+  $('c2').style.opacity = cena(t, 3.5, 17.5);
+  fig.el.style.opacity = cena(t, 3.5, 17.5);
+  $('c3').style.opacity = cena(t, 17.5, 25.5);
+  $('anot').style.opacity = entre(t, 18, 18.5);
+  $('c4').style.opacity = V.ultima(t, 25.5);
+
+  // ar: enche de 4,5 a 8,5; gasta até o 12 e para com sobra
+  const fimConta = tempos[11] + .6;
+  const ar = t < 4.5 ? .15 : t < 8.5 ? .15 + .85 * V.suave((t - 4.5) / 4) : 1 - .78 * lim((t - INI) / (fimConta - INI));
+  $('tanque').style.width = (ar * 100) + '%';
+  $('estadoAr').textContent = t < 8.5 ? 'enchendo' : t < fimConta ? 'gastando aos poucos' : 'parou com sobra ✓';
+  $('t2').innerHTML = t < 8.6 ? 'Inspire em <span>4 tempos</span>' : 'Conte em <span>voz alta</span>';
+  fig.tronco(ar * .9);
+  const falando = tempos.findIndex((a) => t >= a && t < a + .45);
+  fig.boca(falando >= 0 ? (['u', 'sss', 'sss', 'u', 'sss', 'sss', 'sss', 'u', 'u', 'sss', 'u', 'u'][falando]) : 'fechada');
+  nivel.forEach((el, i) => el.className = t >= tempos[i] ? 'f' : '');
+  const [mx, my] = em(270, 181);
+  nums.forEach((d, i) => {
+    const u = lim((t - tempos[i]) / 1.6);
+    d.style.opacity = u > 0 && u < 1 ? 1 - u : 0;
+    d.style.left = (mx + 60 + u * 300) + 'px';
+    d.style.top = (my - 90 - u * 160 + (i % 2) * 40) + 'px';
+  });
+  V.pintarNotas(t);
+  fim(t);
+};
+V.montarSom = (ctx, S) => {
+  S.ruido(ctx, { ini: 4.5, fim: 8.5, hp: 200, lp: 1300, volume: .22, ataque: 1, soltura: .6 });
+  for (let i = 0; i < 4; i++) S.clique(ctx, 4.5 + i, 1046, .15);
+};
+V.iniciar();
+</script>
+</body></html>

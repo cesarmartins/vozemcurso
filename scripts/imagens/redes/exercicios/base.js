@@ -39,6 +39,12 @@ V.figura = function () {
     <path d="M204 292 L214 412 L284 470" stroke="${PELE}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     <path d="M204 292 L209 372" stroke="#26A196" stroke-width="48" stroke-linecap="round" fill="none"/>
   </g>
+  <g class="f-braco-livre" display="none">
+    <path class="f-bl-braco" stroke="${PELE}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path class="f-bl-manga" stroke="#26A196" stroke-width="48" stroke-linecap="round" fill="none"/>
+    <circle class="f-bl-mao" r="23" fill="${PELE}"/>
+  </g>
+  <g class="f-cabeca">
   <path fill="${PELE}" d="M205 62 C245 60 268 88 266 118 L270 132 C284 146 284 152 270 156 C268 164 270 170 268 176 C266 186 268 190 262 196 C258 210 246 216 230 214 C214 212 205 208 196 200 C168 196 142 172 140 136 C138 92 165 62 205 62 Z"/>
   <path fill="#3A2A22" d="M140 140 C135 84 172 54 214 56 C248 58 268 80 268 106 C250 98 226 94 206 100 C196 118 186 150 182 178 C164 174 146 162 140 140 Z"/>
   <ellipse cx="198" cy="148" rx="10" ry="16" fill="${PELE2}"/>
@@ -57,6 +63,7 @@ V.figura = function () {
   <g class="f-boca" data-tipo="tubo" display="none"><ellipse cx="270" cy="181" rx="6" ry="9" fill="${LABIO}"/></g>
   <g class="f-boca" data-tipo="brrr" display="none"><g class="f-labios"><ellipse cx="270" cy="176" rx="7" ry="5" fill="${LABIO}"/><ellipse cx="270" cy="186" rx="7" ry="5" fill="${LABIO}"/></g></g>
   <g class="f-boca" data-tipo="bocejo" display="none"><path d="M252 176 Q266 172 270 178 L268 206 Q258 212 250 204 Z" fill="${ESCURO}"/><path d="M252 202 Q259 196 267 202 L266 206 Q258 211 251 204 Z" fill="#E06A78"/></g>
+  </g>
   <g class="f-garrafa" display="none">
     <path d="M304 330 L332 330 L332 372 C352 380 354 396 354 410 L354 572 Q354 586 340 586 L296 586 Q282 586 282 572 L282 410 C282 396 284 380 304 372 Z" fill="#9FD9E8" fill-opacity=".16" stroke="#BFE6F0" stroke-width="3"/>
     <path class="f-agua" d="M284 410 L352 410 L352 572 Q352 584 340 584 L296 584 Q284 584 284 572 Z" fill="#33A3C2" fill-opacity=".45"/>
@@ -97,6 +104,19 @@ V.figura = function () {
     },
     labiosVibrando(t, forca) { q('.f-labios').setAttribute('transform', `translate(${Math.sin(t * 2 * Math.PI * 9) * 1.4 * forca} 0)`); },
     prumo(o) { q('.f-prumo').setAttribute('opacity', o); },
+    /** Braço em outra posição: cotovelo e mão em coordenadas da figura. Sem argumentos, volta ao braço caído. */
+    braco(cotovelo, mao) {
+      const livre = !!cotovelo;
+      q('.f-braco-livre').setAttribute('display', livre ? 'inline' : 'none');
+      q('.f-braco-baixo').setAttribute('display', livre ? 'none' : 'inline');
+      if (!livre) return;
+      const meio = [204 + (cotovelo[0] - 204) * 0.62, 292 + (cotovelo[1] - 292) * 0.62];
+      q('.f-bl-braco').setAttribute('d', `M204 292 L${cotovelo[0]} ${cotovelo[1]} L${mao[0]} ${mao[1]}`);
+      q('.f-bl-manga').setAttribute('d', `M204 292 L${meio[0]} ${meio[1]}`);
+      q('.f-bl-mao').setAttribute('cx', mao[0]); q('.f-bl-mao').setAttribute('cy', mao[1]);
+    },
+    /** Inclina a cabeça (graus; positivo = queixo para baixo), girando no pescoço. */
+    cabeca(graus) { q('.f-cabeca').setAttribute('transform', `rotate(${graus} 205 205)`); },
   };
 };
 
@@ -116,6 +136,9 @@ V.rosto = function (opts = {}) {
   <path d="M200 240 C196 266 186 286 184 300 Q200 310 216 300 C214 286 204 266 200 240" fill="${PELE2}"/>
   <g class="r-boca" data-tipo="fechada"><path d="M168 358 Q200 370 232 358" stroke="#9C4F4F" stroke-width="7" stroke-linecap="round" fill="none"/></g>
   <g class="r-boca" data-tipo="sss" display="none"><ellipse cx="200" cy="360" rx="44" ry="16" fill="${LABIO}"/><path d="M164 359 C180 354 220 354 236 359 C220 366 180 366 164 359 Z" fill="${ESCURO}"/><rect x="172" y="355" width="56" height="5" rx="2" fill="#F7F3EA"/><rect x="176" y="361" width="48" height="4" rx="2" fill="#F7F3EA"/></g>
+  <g class="r-boca" data-tipo="a" display="none"><ellipse cx="200" cy="366" rx="34" ry="30" fill="${LABIO}"/><ellipse cx="200" cy="366" rx="26" ry="22" fill="${ESCURO}"/><ellipse cx="200" cy="382" rx="17" ry="8" fill="#E06A78"/></g>
+  <g class="r-boca" data-tipo="entreaberta" display="none"><ellipse cx="200" cy="364" rx="30" ry="14" fill="${LABIO}"/><ellipse cx="200" cy="365" rx="22" ry="8" fill="${ESCURO}"/></g>
+  <g class="r-boca" data-tipo="mmm" display="none"><path d="M164 360 Q200 352 236 360 Q200 372 164 360 Z" fill="${LABIO}"/><path d="M166 360 Q200 364 234 360" stroke="#9C4F4F" stroke-width="4" fill="none"/></g>
   <g class="r-boca" data-tipo="u" display="none"><ellipse cx="200" cy="362" rx="28" ry="26" fill="${LABIO}"/><ellipse cx="200" cy="362" rx="11" ry="10" fill="${ESCURO}"/></g>
   <g class="r-boca" data-tipo="canudo" display="none"><ellipse cx="200" cy="362" rx="27" ry="24" fill="${LABIO}"/>
     <path d="M192 360 L208 360 L268 462 L236 476 Z" fill="#EEF4F7" stroke="#9FB0BC" stroke-width="2"/>
@@ -287,6 +310,11 @@ V.S = {
       const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * (0.5 + V.sorte(k + 5) * 0.5), t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
       o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.06);
     }
+  },
+  /** Acordes calmos de piano, um a cada `passo` segundos, de ini a fim. */
+  calmo(ctx, ini, fim, passo = 3, vol = 0.06) {
+    const ACORDES = [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]];
+    for (let t = ini, k = 0; t < fim - 1; t += passo, k++) for (const st of ACORDES[k % 4]) V.S.piano(ctx, t + st * 0.004 + 0.02, V.nota2hz(st, 261.63), passo, vol);
   },
   clique(ctx, t, hz = 880, vol = 0.2) {
     const o = ctx.createOscillator(); o.frequency.value = hz;
